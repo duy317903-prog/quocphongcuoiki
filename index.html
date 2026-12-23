@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz GDQP&AN – Bài 4 · 5 · 6 (Thi cuối kỳ 1)</title>
+<style>
+:root {
+  --p: #0d47a1;
+  --p2: #1565c0;
+  --ok: #1b5e20;
+  --okbg: #c8e6c9;
+  --err: #b71c1c;
+  --errbg: #ffcdd2;
+  --bg: #e8eaf6;
+  --card: #ffffff;
+  --text: #1a1a1a;
+  --muted: #546e7a;
+  --border: #cfd8dc;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: linear-gradient(160deg, #e3f2fd 0%, #f3e5f5 50%, #e8f5e9 100%);
+  min-height: 100vh; color: var(--text); line-height: 1.55;
+  padding: 14px 12px 50px;
+}
+.wrap { max-width: 820px; margin: 0 auto; }
+header {
+  text-align: center; background: var(--card); border-radius: 16px;
+  padding: 18px 16px; box-shadow: 0 4px 20px rgba(0,0,0,.08); margin-bottom: 16px;
+}
+header h1 { font-size: 1.35rem; color: var(--p); margin-bottom: 4px; font-weight: 700; }
+header p { color: var(--muted); font-size: .9rem; }
+.badge {
+  display: inline-block; background: #e3f2fd; color: var(--p);
+  padding: 4px 12px; border-radius: 20px; font-size: .82rem; font-weight: 600; margin-bottom: 8px;
+}
+
+/* Select screen */
+.select-card {
+  background: var(--card); border-radius: 16px; padding: 28px 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.08); text-align: center;
+}
+.select-card h2 { color: var(--p); font-size: 1.4rem; margin-bottom: 8px; }
+.select-card > p { color: var(--muted); margin-bottom: 20px; font-size: .95rem; }
+.lesson-list { display: flex; flex-direction: column; gap: 12px; margin: 20px 0; }
+.lesson-btn {
+  display: flex; align-items: center; gap: 14px; padding: 16px 18px;
+  border: 2px solid var(--border); border-radius: 14px; background: #fff;
+  cursor: pointer; transition: all .2s; text-align: left;
+}
+.lesson-btn:hover { border-color: var(--p); background: #e8f0fe; transform: translateY(-1px); }
+.lesson-btn .num {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--p); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.15rem; flex-shrink: 0;
+}
+.lesson-btn .info h3 { font-size: 1.05rem; margin-bottom: 2px; }
+.lesson-btn .info span { font-size: .88rem; color: var(--muted); }
+.note {
+  font-size: .85rem; color: var(--muted); background: #f5f5f5;
+  padding: 10px 14px; border-radius: 10px; margin-top: 12px; text-align: left;
+}
+
+/* Progress */
+.progress {
+  background: var(--card); border-radius: 12px; padding: 12px 14px;
+  margin-bottom: 14px; box-shadow: 0 3px 12px rgba(0,0,0,.07);
+  position: sticky; top: 6px; z-index: 30;
+}
+.bar-bg { height: 9px; background: #e0e0e0; border-radius: 5px; overflow: hidden; margin-top: 6px; }
+.bar { height: 100%; background: linear-gradient(90deg, #0d47a1, #7b1fa2); width: 0%; transition: .35s ease; }
+.stats { display: flex; justify-content: space-between; font-size: .88rem; font-weight: 500; flex-wrap: wrap; gap: 4px; }
+.stats strong { color: var(--p); }
+
+/* Question card */
+.card {
+  background: var(--card); border-radius: 14px; padding: 18px 16px;
+  margin-bottom: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.07);
+  border-left: 5px solid var(--p); transition: border-color .25s;
+}
+.card.ok { border-left-color: var(--ok); }
+.card.err { border-left-color: var(--err); }
+.num-badge {
+  display: inline-block; background: #e3f2fd; color: var(--p);
+  font-weight: 700; padding: 3px 12px; border-radius: 14px; font-size: .84rem; margin-bottom: 10px;
+}
+.level-tag {
+  display: inline-block; font-size: .72rem; padding: 2px 8px; border-radius: 6px;
+  margin-left: 6px; background: rgba(13,71,161,.12); color: var(--p); font-weight: 600;
+}
+.q-text { font-size: 1.05rem; font-weight: 600; margin-bottom: 14px; line-height: 1.5; color: #111; }
+.opts label {
+  display: block; padding: 12px 14px; margin-bottom: 8px;
+  border: 2px solid #e0e0e0; border-radius: 10px; cursor: pointer;
+  background: #fafafa; font-size: .96rem; transition: all .2s; line-height: 1.45;
+}
+.opts label:hover:not(.disabled) { border-color: var(--p); background: #e8f0fe; }
+.opts input { margin-right: 10px; transform: scale(1.15); accent-color: var(--p); }
+.opts label.sel { border-color: var(--p); background: #e3f2fd; box-shadow: 0 0 0 1px var(--p); }
+.opts label.right { border-color: var(--ok) !important; background: var(--okbg) !important; font-weight: 600; }
+.opts label.wrong { border-color: var(--err) !important; background: var(--errbg) !important; }
+.opts label.disabled { pointer-events: none; opacity: .92; }
+
+.fb {
+  margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+  font-size: .93rem; font-weight: 500; display: none; line-height: 1.5;
+}
+.fb.show { display: block; }
+.fb.ok { background: var(--okbg); color: var(--ok); }
+.fb.err { background: var(--errbg); color: var(--err); }
+.fb .exp { margin-top: 6px; font-weight: 400; color: #333; font-size: .9rem; }
+
+/* Nav */
+.nav { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+.nav button, .ctrl-btn {
+  min-width: 110px; padding: 12px 18px; border-radius: 10px; border: none;
+  font-weight: 600; cursor: pointer; font-size: .95rem; transition: all .2s;
+}
+.btn-p { background: var(--p); color: #fff; }
+.btn-p:hover { background: var(--p2); }
+.btn-o { background: #fff; border: 2px solid var(--p); color: var(--p); }
+.btn-o:hover { background: #e3f2fd; }
+.btn-s { background: var(--ok); color: #fff; }
+.btn-s:hover { background: #2e7d32; }
+.btn-g { background: #eceff1; color: #37474f; }
+.btn-g:hover { background: #cfd8dc; }
+
+/* Result */
+.result {
+  background: var(--card); border-radius: 16px; padding: 28px 18px;
+  text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,.1); display: none;
+}
+.score { font-size: 2.6rem; font-weight: 800; color: var(--p); margin: 12px 0; }
+.result-msg { font-size: 1.2rem; font-weight: 600; margin-bottom: 6px; }
+.result-detail { color: var(--muted); margin-bottom: 18px; }
+.review-list { text-align: left; margin-top: 18px; max-height: 420px; overflow-y: auto; }
+.review-item {
+  padding: 10px 0; border-bottom: 1px solid var(--border); font-size: .92rem;
+}
+.review-item .q-num { font-weight: 700; color: var(--p); }
+.review-item.correct-ans { color: var(--ok); }
+.review-item.wrong-ans { color: var(--err); }
+.review-item .q-mini { margin-top: 3px; font-size: .88rem; color: var(--muted); }
+
+.hidden { display: none !important; }
+@media (max-width: 500px) {
+  .q-text { font-size: 1rem; }
+  .opts label { font-size: .93rem; padding: 11px 12px; }
+  .stats { font-size: .8rem; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- SELECT -->
+  <div id="select-screen" class="select-card">
+    <div class="badge">GDQP&AN • Thi cuối kỳ 1</div>
+    <h2>Chọn bài kiểm tra</h2>
+    <p>Bấm đáp án → hiện ngay đúng/sai + giải thích<br>
+    Có nút <strong>Trước / Sau</strong> để xem lại · Dạng thi cuối kỳ</p>
+    <div class="lesson-list">
+      <div class="lesson-btn" onclick="startLesson(4)">
+        <div class="num">4</div>
+        <div class="info">
+          <h3>Vi phạm pháp luật bảo vệ môi trường</h3>
+          <span>≈ 52 câu · Khái niệm · Luật · Nghị định · Ngày ban hành</span>
+        </div>
+      </div>
+      <div class="lesson-btn" onclick="startLesson(5)">
+        <div class="num">5</div>
+        <div class="info">
+          <h3>Phòng không nhân dân</h3>
+          <span>39 câu · Đầy đủ + mở rộng từ sách Kết nối tri thức</span>
+        </div>
+      </div>
+      <div class="lesson-btn" onclick="startLesson(6)">
+        <div class="num">6</div>
+        <div class="info">
+          <h3>Súng bộ binh · Thuốc nổ · Vật cản · Vũ khí tự tạo</h3>
+          <span>60 câu · Số liệu chuẩn theo sách</span>
+        </div>
+      </div>
+    </div>
+    <div class="note">
+      <strong>Hướng dẫn:</strong> Chọn đáp án → hệ thống hiện ngay kết quả và giải thích.
+      Dùng nút <em>Trước / Sau</em> để di chuyển giữa các câu đã làm.
+      Nộp bài khi đã làm đủ. Có thể xem lại toàn bộ đáp án sau khi nộp.<br>Dùng nút <strong>🔀 Đảo câu</strong> để xáo trộn thứ tự câu hỏi (giống thi thật).
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-screen" class="hidden">
+    <header>
+      <h1 id="quiz-title">Quiz</h1>
+      <p id="quiz-subtitle"></p>
+    </header>
+    <div class="progress" id="prog">
+      <div class="stats">
+        <span>Câu <strong id="cur">1</strong>/<span id="tot">0</span></span>
+        <span>Đã làm: <strong id="done">0</strong></span>
+        <span>Đúng: <strong id="right">0</strong></span>
+      </div>
+      <div class="bar-bg"><div class="bar" id="bar"></div></div>
+    </div>
+    <div id="area"></div>
+    <div class="nav" id="nav">
+      <button class="btn-o" id="prevBtn">← Trước</button>
+      <button class="btn-p" id="nextBtn">Sau →</button>
+      <button class="btn-s" id="submitBtn">Nộp bài</button>
+      <button class="btn-o" id="shuffleBtn" onclick="shuffleQuestions()">🔀 Đảo câu</button>
+      <button class="btn-g" id="backSelectBtn">Chọn bài khác</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-screen" class="result">
+    <h2>Kết quả</h2>
+    <div class="score" id="score">0</div>
+    <div class="result-msg" id="result-msg"></div>
+    <div class="result-detail" id="result-detail"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+      <button class="btn-p" onclick="restartQuiz()">Làm lại</button>
+      <button class="btn-o" id="reviewBtn">Xem lại đáp án</button>
+      <button class="btn-g" onclick="backToSelect()">Chọn bài khác</button>
+    </div>
+    <div id="review-area" class="review-list hidden"></div>
+  </div>
+</div>
+
+<script>
+/* ===================== DỮ LIỆU CÂU HỎI ===================== */
+const allQuestions = {
+  /* ========== BÀI 4: MÔI TRƯỜNG (gộp file 2 + file 3, đầy đủ khái niệm – luật – ngày) ========== */
+  4: {
+    title: "Quiz Bài 4 – Vi phạm pháp luật bảo vệ môi trường",
+    subtitle: "Khái niệm · Thành phần · Ô nhiễm · Suy thoái · Luật · Nghị định · Ngày ban hành · Trách nhiệm",
+    questions: [
+      {q:"Môi trường bao gồm những yếu tố nào?",o:["Các yếu tố vật chất tự nhiên và nhân tạo quan hệ mật thiết với nhau, bao quanh con người","Chỉ yếu tố nhân tạo do con người tạo ra","Chỉ sinh vật và ánh sáng","Chỉ yếu tố tự nhiên như đất, nước, không khí"],a:0,exp:"Theo Luật Bảo vệ môi trường, môi trường gồm các yếu tố vật chất tự nhiên và nhân tạo quan hệ mật thiết, bao quanh con người, ảnh hưởng đến đời sống, kinh tế, xã hội và sự tồn tại, phát triển của con người, sinh vật và tự nhiên."},
+      {q:"Thành phần môi trường theo Luật Bảo vệ môi trường gồm những gì?",o:["Chỉ đất và nước","Đất, nước, không khí, sinh vật, âm thanh, ánh sáng và các hình thái vật chất khác","Chỉ đất, nước, không khí","Chỉ không khí và sinh vật"],a:1,exp:"Luật Bảo vệ môi trường quy định thành phần môi trường gồm đất, nước, không khí, sinh vật, âm thanh, ánh sáng và các hình thái vật chất khác."},
+      {q:"Vai trò quan trọng của môi trường đối với con người là gì?",o:["Chỉ là nơi chứa chất thải","Chỉ cung cấp tài nguyên khoáng sản","Cung cấp không gian sống, nguồn tài nguyên, nơi chứa đựng và phân hủy chất thải, lưu giữ lịch sử tiến hóa","Chỉ cung cấp không gian sống"],a:2,exp:"Môi trường có 4 vai trò chính: không gian sống; nguồn tài nguyên; nơi chứa đựng & phân hủy chất thải; lưu giữ lịch sử tiến hóa của con người, sinh vật và Trái Đất."},
+      {q:"Ô nhiễm môi trường được hiểu là gì?",o:["Chỉ là sự có mặt của rác thải","Môi trường bị thay đổi hoàn toàn thành môi trường mới","Chỉ xảy ra ở các khu công nghiệp","Sự biến đổi của các thành phần môi trường không phù hợp với quy chuẩn kỹ thuật môi trường, gây ảnh hưởng xấu đến con người và sinh vật"],a:3,exp:"Ô nhiễm môi trường là sự biến đổi tính chất vật lí, hóa học, sinh học, trạng thái của thành phần môi trường không phù hợp quy chuẩn, gây ảnh hưởng xấu đến sức khỏe con người, sinh vật và tự nhiên."},
+      {q:"Suy thoái môi trường là gì?",o:["Sự suy giảm về chất lượng và số lượng của thành phần môi trường, gây ảnh hưởng xấu đến con người và sinh vật","Môi trường trở nên tốt hơn","Chỉ là hiện tượng thiếu nước","Chỉ xảy ra do thiên tai"],a:0,exp:"Suy thoái môi trường là sự suy giảm về số lượng, chất lượng của thành phần môi trường gây ảnh hưởng xấu đến sức khỏe con người, sinh vật và tự nhiên."},
+      {q:"Sự cố môi trường là gì?",o:["Hiện tượng môi trường tự phục hồi","Sự biến cố hoặc rủi ro xảy ra trong quá trình hoạt động của con người hoặc do thiên tai, gây ô nhiễm, suy thoái môi trường nghiêm trọng","Chỉ xảy ra ở biển","Chỉ là mưa lớn"],a:1,exp:"Sự cố môi trường là biến cố/rủi ro do hoạt động của con người hoặc thiên tai gây ô nhiễm, suy thoái môi trường nghiêm trọng."},
+      {q:"Biến đổi khí hậu gây ra những hậu quả nào?",o:["Chỉ làm tan băng ở hai cực","Không ảnh hưởng đến Việt Nam","Gây thiệt hại về kinh tế - xã hội, ảnh hưởng an ninh lương thực, gia tăng thiên tai, dịch bệnh, di cư tự do","Chỉ làm tăng nhiệt độ Trái Đất"],a:2,exp:"Biến đổi khí hậu gây thiệt hại KT-XH, đe dọa an ninh lương thực, gia tăng thiên tai, dịch bệnh và di cư tự do."},
+      {q:"An ninh lương thực liên quan đến vấn đề môi trường như thế nào?",o:["Không liên quan gì đến môi trường","Chỉ phụ thuộc vào số dân","Chỉ phụ thuộc vào diện tích trồng lúa","Bị đe dọa bởi suy thoái đất, ô nhiễm nguồn nước, không khí và biến đổi khí hậu"],a:3,exp:"An ninh lương thực bị đe dọa trực tiếp bởi suy thoái đất, ô nhiễm nước – không khí và biến đổi khí hậu."},
+      {q:"Bảo vệ môi trường theo Luật Bảo vệ môi trường là gì?",o:["Hoạt động phòng ngừa, hạn chế tác động xấu đến môi trường; ứng phó sự cố; khắc phục ô nhiễm, suy thoái; cải thiện chất lượng môi trường; sử dụng hợp lý tài nguyên và ứng phó biến đổi khí hậu","Chỉ là xử lý rác thải","Chỉ là trồng cây xanh","Chỉ là tuyên truyền"],a:0,exp:"Định nghĩa đầy đủ trong Luật BVMT 2020: phòng ngừa – hạn chế – ứng phó – khắc phục – cải thiện – sử dụng hợp lý tài nguyên – ứng phó BĐKH."},
+      {q:"Hành vi nào sau đây bị nghiêm cấm trong bảo vệ môi trường?",o:["Tái chế rác thải đúng quy định","Vận chuyển, chôn, lấp, đổ, thải, đốt chất thải rắn, chất thải nguy hại không đúng quy trình kỹ thuật","Phân loại rác tại nguồn","Sử dụng năng lượng sạch"],a:1,exp:"Luật cấm vận chuyển, chôn, lấp, đổ, thải, đốt chất thải rắn/nguy hại không đúng quy trình kỹ thuật."},
+      {q:"Hành vi xả nước thải, khí thải chưa xử lý đạt quy chuẩn ra môi trường thuộc loại nào?",o:["Hành vi bình thường","Hành vi không bị xử lý","Hành vi bị nghiêm cấm","Hành vi được khuyến khích"],a:2,exp:"Xả thải chưa đạt quy chuẩn kỹ thuật môi trường là hành vi bị nghiêm cấm."},
+      {q:"Phát tán, thải ra môi trường chất độc hại, virus độc hại chưa được kiểm định là hành vi gì?",o:["Không liên quan đến môi trường","Chỉ bị nhắc nhở","Được phép nếu có giấy phép kinh doanh","Bị nghiêm cấm vì có khả năng gây hại cho con người, sinh vật và tự nhiên"],a:3,exp:"Hành vi này bị nghiêm cấm vì nguy cơ gây hại nghiêm trọng cho con người, sinh vật và tự nhiên."},
+      {q:"Gây tiếng ồn, độ rung vượt mức cho phép thuộc hành vi nào?",o:["Hành vi bị nghiêm cấm theo quy chuẩn kỹ thuật môi trường","Không bị xử lý","Chỉ bị phạt nếu khiếu nại","Hành vi bình thường trong sản xuất"],a:0,exp:"Gây ồn, rung vượt mức quy chuẩn kỹ thuật môi trường bị nghiêm cấm."},
+      {q:"Sản xuất, nhập khẩu, tạm nhập, tái xuất và tiêu thụ chất làm suy giảm tầng ozone thuộc hành vi nào?",o:["Chỉ bị hạn chế","Bị nghiêm cấm theo quy định của Điều ước quốc tế mà Việt Nam là thành viên","Được khuyến khích","Không bị quản lý"],a:1,exp:"Việt Nam là thành viên Nghị định thư Montreal, cấm các chất làm suy giảm tầng ozone."},
+      {q:"Phá hoại, xâm chiếm trái phép di sản thiên nhiên là hành vi gì?",o:["Không liên quan đến môi trường","Chỉ bị phạt hành chính nhẹ","Bị nghiêm cấm","Được phép nếu có mục đích kinh tế"],a:2,exp:"Di sản thiên nhiên được bảo vệ đặc biệt; phá hoại, xâm chiếm trái phép bị nghiêm cấm."},
+      {q:"Cá nhân, tổ chức vi phạm pháp luật về bảo vệ môi trường sẽ bị xử lý như thế nào?",o:["Chỉ bị nhắc nhở","Chỉ bị phạt tiền nhẹ","Không bị xử lý nếu là lần đầu","Bị xử lý theo quy định của pháp luật (hành chính hoặc hình sự tùy mức độ)"],a:3,exp:"Tùy mức độ có thể bị xử phạt hành chính (Nghị định 45/2022) hoặc truy cứu trách nhiệm hình sự (BLHS Chương XIX)."},
+      {q:"Xử lý hình sự được áp dụng đối với hành vi nào?",o:["Tội phạm về môi trường được quy định trong Bộ luật Hình sự","Mọi hành vi vi phạm môi trường","Chỉ hành vi của cá nhân","Chỉ hành vi đổ rác"],a:0,exp:"Chỉ những hành vi cấu thành tội phạm môi trường trong BLHS mới bị xử lý hình sự."},
+      {q:"Trách nhiệm bảo vệ môi trường Trái Đất thuộc về ai?",o:["Chỉ các quốc gia giàu có","Mọi quốc gia, vùng lãnh thổ, tổ chức và mọi công dân sống trên Trái Đất, không phân biệt chế độ chính trị, tôn giáo, dân tộc","Chỉ các tổ chức quốc tế","Chỉ chính phủ các nước"],a:1,exp:"Bảo vệ môi trường Trái Đất là trách nhiệm chung của toàn nhân loại."},
+      {q:"Công dân có trách nhiệm gì trong bảo vệ môi trường?",o:["Chỉ đóng thuế môi trường","Không có trách nhiệm cụ thể","Thực hiện đúng quy định pháp luật; chủ động phòng ngừa, ứng phó, khắc phục thiên tai, dịch bệnh; tham gia hoạt động thích ứng, giảm nhẹ biến đổi khí hậu","Chỉ không xả rác"],a:2,exp:"Công dân phải chấp hành pháp luật, chủ động phòng ngừa – ứng phó và tham gia giảm nhẹ BĐKH."},
+      {q:"Công dân cần làm gì khi phát hiện vi phạm pháp luật về bảo vệ môi trường?",o:["Tự ý xử lý","Chỉ bàn luận với người khác","Bỏ qua vì không liên quan","Chủ động phát hiện, tố giác và cung cấp thông tin cho cơ quan chức năng"],a:3,exp:"Công dân có quyền và trách nhiệm tố giác, cung cấp thông tin vi phạm cho cơ quan có thẩm quyền."},
+      {q:"Trách nhiệm của học sinh trong bảo vệ môi trường là gì?",o:["Gương mẫu thực hiện nghĩa vụ của công dân; tham gia hoạt động bảo vệ môi trường do nhà trường, nơi cư trú phát động; sử dụng tiết kiệm tài nguyên; phản ánh vi phạm","Không có trách nhiệm","Chỉ học lý thuyết trên lớp","Chỉ quét lớp"],a:0,exp:"Học sinh phải gương mẫu, tham gia hoạt động BVMT, tiết kiệm tài nguyên và phản ánh vi phạm."},
+      {q:"Khí nhà kính là gì?",o:["Khí oxy","Các loại khí gây hiệu ứng nhà kính, giữ nhiệt trong khí quyển, dẫn đến nóng lên toàn cầu","Khí nitơ","Khí chỉ có trong nhà kính trồng rau"],a:1,exp:"Khí nhà kính (CO₂, CH₄, N₂O, fluorocarbon…) giữ nhiệt, gây nóng lên toàn cầu."},
+      {q:"Các loại khí nhà kính phổ biến gồm những khí nào?",o:["Chỉ CO2","Chỉ O2 và N2","CO2, CH4 (metan), N2O, khí fluorocarbon...","Chỉ khí từ núi lửa"],a:2,exp:"Các khí nhà kính chính: CO₂, CH₄, N₂O và các hợp chất fluorocarbon."},
+      {q:"Biểu hiện của biến đổi khí hậu ở Việt Nam hiện nay là gì?",o:["Thời tiết ổn định hơn","Mưa đều quanh năm","Không có biểu hiện rõ","Nhiệt độ tăng, hạn hán, lũ lụt, bão mạnh hơn, nước biển dâng, xâm nhập mặn..."],a:3,exp:"Việt Nam đang chịu tác động rõ: nhiệt độ tăng, hạn – lũ – bão mạnh hơn, nước biển dâng, xâm nhập mặn."},
+      {q:"Hành vi nào sau đây góp phần bảo vệ môi trường?",o:["Trồng cây, phân loại rác, tiết kiệm điện nước, sử dụng sản phẩm thân thiện môi trường","Đốt rác thải ngoài trời","Đổ rác bừa bãi ra đường","Xả nước thải chưa xử lý"],a:0,exp:"Các hành vi tích cực: trồng cây, phân loại rác, tiết kiệm năng lượng – nước, dùng sản phẩm thân thiện môi trường."},
+      {q:"Hành vi nào vi phạm pháp luật bảo vệ môi trường?",o:["Tắt đèn khi không sử dụng","Đổ trộm chất thải nguy hại không đúng nơi quy định","Sử dụng túi vải đi chợ","Tham gia ngày chủ nhật xanh"],a:1,exp:"Đổ trộm chất thải nguy hại không đúng nơi quy định là hành vi bị nghiêm cấm."},
+      {q:"Luật Bảo vệ môi trường năm 2020 gồm bao nhiêu chương, bao nhiêu điều?",o:["18 chương, 180 điều","14 chương, 160 điều","16 chương, 171 điều","12 chương, 150 điều"],a:2,exp:"Luật BVMT 2020 có 16 chương, 171 điều."},
+      {q:"Luật Bảo vệ môi trường năm 2020 được Quốc hội thông qua ngày nào và có hiệu lực từ ngày nào?",o:["17/11/2020, hiệu lực 01/01/2021","23/6/2014, hiệu lực 01/01/2015","07/7/2022, hiệu lực 25/8/2022","17/11/2020, hiệu lực 01/01/2022"],a:3,exp:"Luật BVMT 2020 được thông qua ngày 17/11/2020, có hiệu lực từ 01/01/2022."},
+      {q:"Nghị định quy định xử phạt vi phạm hành chính trong lĩnh vực bảo vệ môi trường hiện hành là?",o:["Nghị định 45/2022/NĐ-CP ngày 07/7/2022","Nghị định 38/2021/NĐ-CP","Nghị định 55/2021/NĐ-CP","Nghị định 155/2016/NĐ-CP"],a:0,exp:"Nghị định 45/2022/NĐ-CP ngày 07/7/2022 quy định xử phạt VPHC trong lĩnh vực BVMT."},
+      {q:"Nghị định 45/2022/NĐ-CP có hiệu lực thi hành kể từ ngày?",o:["15/12/2025","25/8/2022","01/6/2021","07/7/2022"],a:1,exp:"Nghị định 45/2022 có hiệu lực từ ngày 25/8/2022."},
+      {q:"Mức phạt tiền tối đa đối với một hành vi vi phạm hành chính trong lĩnh vực bảo vệ môi trường theo Nghị định 45/2022 là?",o:["100 triệu đồng đối với cá nhân","50 triệu đồng đối với cá nhân","1 tỷ đồng đối với cá nhân và 2 tỷ đồng đối với tổ chức","500 triệu đồng đối với cá nhân"],a:2,exp:"Mức phạt tối đa: 1 tỷ đồng với cá nhân, 2 tỷ đồng với tổ chức."},
+      {q:"Bộ luật Hình sự năm 2015 (sửa đổi, bổ sung 2017) quy định các tội phạm về môi trường tại Chương nào?",o:["Chương XX","Chương XXI","Chương XVIII","Chương XIX"],a:3,exp:"Các tội phạm về môi trường được quy định tại Chương XIX Bộ luật Hình sự 2015 (sửa đổi 2017)."},
+      {q:"Bộ luật Hình sự năm 2015 gồm bao nhiêu điều?",o:["426 điều","400 điều","326 điều","450 điều"],a:0,exp:"BLHS 2015 (sửa đổi 2017) có 426 điều."},
+      {q:"Bộ luật Hình sự năm 2015 được Quốc hội thông qua ngày nào?",o:["17/11/2020","27/11/2015","01/01/2018","19/6/2015"],a:1,exp:"BLHS 2015 được thông qua ngày 27/11/2015."},
+      {q:"Nguyên nhân chính gây ô nhiễm, suy thoái môi trường nghiêm trọng hiện nay chủ yếu là do?",o:["Các nguyên nhân từ tự nhiên","Thiên tai","Các hoạt động của con người","Biến đổi khí hậu"],a:2,exp:"Nguyên nhân chính là các hoạt động của con người (sản xuất, tiêu dùng, đô thị hóa…)." },
+      {q:"An ninh môi trường là hệ thống các yếu tố cấu thành môi trường được cân bằng để?",o:["Chống biến đổi khí hậu","Giảm thiểu ô nhiễm","Đảm bảo điều kiện sống của con người","Đảm bảo điều kiện sống và phát triển của con người cùng các loài sinh vật"],a:3,exp:"An ninh môi trường nhằm đảm bảo điều kiện sống và phát triển của con người cùng các loài sinh vật."},
+      {q:"Biến đổi khí hậu là sự thay đổi các thành phần của khí hậu so với trung bình hoặc dao động được duy trì trong thời gian dài, thường là?",o:["Vài thập kỉ hoặc dài hơn","Vài thế kỉ","Vài năm","Hàng nghìn năm"],a:0,exp:"Biến đổi khí hậu được xác định trên quy mô vài thập kỷ trở lên."},
+      {q:"Phát biểu nào sau đây KHÔNG phải là ý nghĩa của môi trường?",o:["Môi trường cung cấp tài nguyên cần thiết cho cuộc sống và hoạt động sản xuất","Môi trường cung cấp nguồn thức ăn tự nhiên vô tận, đáp ứng nhu cầu con người","Môi trường là nơi lưu giữ lịch sử tiến hoá của con người, các loài sinh vật và Trái Đất","Môi trường là không gian sống của con người và các loài sinh vật"],a:1,exp:"Môi trường không cung cấp nguồn thức ăn “vô tận”; tài nguyên là hữu hạn."},
+      {q:"Ô nhiễm môi trường là sự biến đổi … không phù hợp với quy chuẩn kỹ thuật môi trường. Từ ngữ cần điền là?",o:["Tính chất vật lí, hoá học của thành phần môi trường","Tính chất của thành phần môi trường","Tính chất vật lí, hoá học, sinh học, trạng thái của thành phần môi trường","Tính chất vật lí, hoá học, sinh học của thành phần môi trường"],a:2,exp:"Định nghĩa đầy đủ gồm tính chất vật lí, hoá học, sinh học và trạng thái của thành phần môi trường."},
+      {q:"Bảo vệ môi trường là các hoạt động phòng ngừa, hạn chế tác động xấu; ứng phó sự cố; …; sử dụng hợp lí tài nguyên và ứng phó với biến đổi khí hậu. Từ cần điền là?",o:["Khắc phục ô nhiễm, suy thoái môi trường","Khắc phục ô nhiễm, suy thoái môi trường, cải thiện thành phần, chất lượng môi trường","Khắc phục ô nhiễm môi trường","Khắc phục ô nhiễm, suy thoái môi trường, cải thiện chất lượng môi trường"],a:3,exp:"Định nghĩa chuẩn gồm khắc phục ô nhiễm, suy thoái và cải thiện chất lượng môi trường."},
+      {q:"Hành vi nào sau đây bị nghiêm cấm trong bảo vệ môi trường?",o:["Tất cả các đáp án trên","Phát tán chất độc hại, virus độc hại chưa kiểm định","Vận chuyển, chôn, lấp, đổ, thải, đốt chất thải rắn, chất thải nguy hại không đúng quy trình","Xả nước thải, khí thải chưa xử lí đạt quy chuẩn"],a:0,exp:"Cả ba nhóm hành vi đều bị nghiêm cấm theo Luật BVMT."},
+      {q:"Che giấu hành vi gây ô nhiễm môi trường là hành vi gì?",o:["Được phép nếu chưa bị phát hiện","Bị nghiêm cấm, cản trở hoạt động bảo vệ môi trường","Không sao","Chỉ bị nhắc nhở"],a:1,exp:"Che giấu hành vi gây ô nhiễm bị nghiêm cấm vì cản trở công tác BVMT."},
+      {q:"Không thực hiện công trình, biện pháp bảo vệ môi trường theo quy định là hành vi gì?",o:["Chỉ bị phạt nhẹ","Hành vi bình thường","Bị nghiêm cấm","Được miễn nếu khó khăn kinh tế"],a:2,exp:"Không thực hiện công trình, biện pháp BVMT theo quy định bị nghiêm cấm."},
+      {q:"Mục tiêu cuối cùng của việc bảo vệ môi trường là gì?",o:["Chỉ để tránh bị phạt","Chỉ để thu hút khách du lịch","Chỉ để đẹp đô thị","Bảo đảm môi trường trong lành, phục vụ sự phát triển bền vững của đất nước và cuộc sống con người"],a:3,exp:"Mục tiêu cao nhất là môi trường trong lành phục vụ phát triển bền vững và cuộc sống con người."},
+      {q:"Theo Luật Bảo vệ môi trường, bảo vệ môi trường là trách nhiệm của ai?",o:["Toàn xã hội, mọi cơ quan, tổ chức, hộ gia đình và cá nhân","Chỉ thanh niên","Chỉ các tổ chức môi trường","Chỉ cơ quan quản lý nhà nước"],a:0,exp:"BVMT là trách nhiệm của toàn xã hội: cơ quan, tổ chức, hộ gia đình và mọi cá nhân."},
+      {q:"Học sinh có thể tuyên truyền bảo vệ môi trường bằng cách nào?",o:["Không cần tuyên truyền","Vận động người thân, gia đình và cộng đồng thực hiện các biện pháp bảo vệ môi trường","Chỉ đăng mạng xã hội","Chỉ nói với bạn bè"],a:1,exp:"Học sinh nên vận động gia đình, người thân và cộng đồng cùng thực hiện BVMT."},
+      {q:"Việc sử dụng tiết kiệm, hiệu quả các nguồn tài nguyên thuộc trách nhiệm của ai?",o:["Chỉ của doanh nghiệp","Chỉ của người giàu","Của mọi công dân, trong đó có học sinh","Chỉ của Nhà nước"],a:2,exp:"Mọi công dân, kể cả học sinh, có trách nhiệm sử dụng tiết kiệm, hiệu quả tài nguyên."},
+      {q:"Trách nhiệm bảo vệ môi trường đất thuộc về ai khi gây ô nhiễm?",o:["Chỉ Nhà nước","Không ai phải chịu trách nhiệm","Chỉ chủ đất","Cơ quan, tổ chức, cộng đồng dân cư và cá nhân sử dụng đất; phải xử lý, cải tạo, phục hồi môi trường đất do mình gây ra"],a:3,exp:"Người gây ô nhiễm đất phải có trách nhiệm xử lý, cải tạo, phục hồi."},
+      {q:"Để giảm thiểu ô nhiễm không khí, các tổ chức, cá nhân có phát thải phải làm gì?",o:["Có trách nhiệm giảm thiểu và xử lý theo quy định của pháp luật","Chỉ báo cáo định kỳ","Chỉ đóng phí bảo vệ môi trường","Không cần làm gì"],a:0,exp:"Tổ chức, cá nhân có phát thải phải giảm thiểu và xử lý theo quy định pháp luật."},
+      {q:"Bảo vệ môi trường di sản thiên nhiên thuộc trách nhiệm của ai?",o:["Chỉ của Nhà nước","Các cơ quan, tổ chức, cộng đồng dân cư, hộ gia đình và cá nhân","Chỉ của kiểm lâm","Chỉ của ngành du lịch"],a:1,exp:"Mọi chủ thể đều có trách nhiệm bảo vệ di sản thiên nhiên."},
+      {q:"Biện pháp phòng, chống vi phạm pháp luật bảo vệ môi trường là gì?",o:["Chỉ tuyên truyền","Chỉ dựa vào lực lượng chức năng","Thực hiện tốt các quy định của pháp luật; không thực hiện hoặc tham gia thực hiện hành vi vi phạm; tích cực tham gia phòng chống vi phạm","Chỉ xử phạt thật nặng"],a:2,exp:"Phòng chống hiệu quả nhất là chấp hành pháp luật, không tham gia vi phạm và tích cực tố giác."},
+      {q:"Theo bạn, nguyên nhân chủ yếu dẫn đến vi phạm pháp luật bảo vệ môi trường ở Việt Nam hiện nay là?",o:["Do thời tiết","Do thiếu luật","Do dân số đông","Do ý thức chấp hành pháp luật chưa cao, lợi ích kinh tế trước mắt, thiếu giám sát chặt chẽ"],a:3,exp:"Nguyên nhân chính: ý thức pháp luật chưa cao, lợi ích kinh tế trước mắt và công tác giám sát còn hạn chế."}
+    ]
+  },
+
+  /* ========== BÀI 5: PHÒNG KHÔNG NHÂN DÂN (từ file Quiz_Bai5 đầy đủ + mở rộng) ========== */
+  5: {
+    title: "Quiz Bài 5 – Phòng không nhân dân",
+    subtitle: "Nội dung sách Kết nối tri thức + mở rộng · Độ khó tăng dần · 39 câu",
+    questions: [
+      {q:"Phòng không nhân dân là gì?",o:["Tổng thể các hoạt động tác chiến của lực lượng không quân chuyên nghiệp nhằm giành quyền làm chủ trên không, bảo vệ các căn cứ quân sự, sân bay trọng yếu và các mục tiêu chiến lược của quốc gia","Hệ thống công trình phòng thủ cố định do quân đội xây dựng ở các khu vực biên giới, hải đảo nhằm ngăn chặn mọi hành động xâm nhập lãnh thổ từ bên ngoài vào trong nước, bảo vệ chủ quyền quốc gia","Tổng thể các hoạt động và biện pháp phòng không để bảo vệ an toàn tính mạng, tài sản của nhân dân, giảm bớt thiệt hại cho nền kinh tế quốc dân, góp phần bảo tồn tiềm lực chiến tranh","Hoạt động tuyên truyền, giáo dục quốc phòng cho toàn dân về âm mưu, thủ đoạn chiến tranh của các thế lực thù địch đối với đất nước trong cả thời bình và thời chiến, nhằm nâng cao cảnh giác"],a:2,exp:"Định nghĩa chuẩn trong sách: tổng thể hoạt động và biện pháp phòng không nhằm bảo vệ tính mạng, tài sản nhân dân, giảm thiệt hại kinh tế, bảo tồn tiềm lực chiến tranh.",lv:"Dễ"},
+      {q:"Thế trận phòng không nhân dân là gì?",o:["Tổng thể các yếu tố, lợi thế về địa hình, lực lượng, bố trí trang thiết bị phòng không để tiến hành hoạt động tác chiến phòng không, phù hợp kế hoạch khu vực phòng thủ","Hệ thống sân bay, căn cứ không quân và các trận địa tên lửa được bố trí cố định trên toàn lãnh thổ theo quy hoạch chung của Bộ Quốc phòng ngay từ thời bình, không phụ thuộc kế hoạch địa phương","Lực lượng dân quân tự vệ được trang bị vũ khí hạng nặng, bố trí tại các cơ quan, xí nghiệp để trực tiếp đánh trả máy bay địch ngay khi chiến tranh xảy ra, không cần phối hợp với ai khác","Hệ thống công trình ngầm kiên cố chỉ được xây dựng và đưa vào sử dụng khi có chiến tranh, nhằm bảo vệ lực lượng và tài sản quan trọng của nhân dân, không liên quan đến kế hoạch phòng thủ"],a:0,exp:"Thế trận PKND là tổng thể yếu tố địa hình – lực lượng – trang thiết bị phục vụ tác chiến phòng không, gắn với kế hoạch khu vực phòng thủ.",lv:"Dễ"},
+      {q:"Địa bàn phòng không nhân dân bao gồm những khu vực nào?",o:["Chỉ các thành phố trực thuộc Trung ương và những đô thị lớn có mật độ dân cư cao, có nhiều khu công nghiệp tập trung và đầu mối giao thông quan trọng","Toàn bộ lãnh thổ quốc gia, không phân biệt địa bàn trọng điểm hay không trọng điểm, mọi khu vực đều có mức độ ưu tiên đầu tư và bố trí lực lượng như nhau","Chỉ các xã, huyện thuộc khu vực biên giới đất liền và hải đảo, nơi có nguy cơ cao nhất bị địch tiến công từ trên không cũng như từ trên biển","Các huyện, quận, thành phố, thị xã thuộc tỉnh hoặc vị trí trọng yếu trong hệ thống phòng thủ cấp tỉnh và quân khu"],a:3,exp:"Địa bàn PKND gồm huyện, quận, thành phố, thị xã thuộc tỉnh hoặc vị trí trọng yếu trong hệ thống phòng thủ cấp tỉnh và quân khu.",lv:"Dễ"},
+      {q:"Vị trí của phòng không nhân dân là gì?",o:["Nhiệm vụ phụ của lực lượng dân quân tự vệ, chỉ thực hiện khi được cấp trên giao cụ thể và không nằm trong kế hoạch của khu vực phòng thủ địa phương, không thuộc công tác quốc phòng","Nội dung quan trọng của công tác quốc phòng, quân sự; xây dựng, hoạt động trong khu vực phòng thủ; bộ phận của thế trận quốc phòng toàn dân trên mặt trận đối không","Nhiệm vụ riêng của Bộ Quốc phòng, do quân đội chính quy trực tiếp tổ chức và thực hiện, không cần sự tham gia của các cấp chính quyền địa phương và nhân dân trong khu vực","Hoạt động chỉ được triển khai khi chiến tranh đã nổ ra và địch bắt đầu tiến công đường không, còn trong thời bình thì chưa cần phải chuẩn bị gì cả, kể cả công trình và lực lượng"],a:1,exp:"PKND là nội dung quan trọng của công tác QP-QS, bộ phận của thế trận QPTD trên mặt trận đối không.",lv:"Dễ"},
+      {q:"Lực lượng nòng cốt thực hiện phòng không nhân dân là?",o:["Lực lượng không quân và phòng không chính quy của quân đội, có sự phối hợp của các đơn vị tên lửa, ra-đa","Bộ đội địa phương và Dân quân tự vệ, có sự tham gia của toàn dân và hệ thống chính trị","Lực lượng Công an nhân dân và Cảnh sát phòng cháy chữa cháy, có sự hỗ trợ của dân phòng ở cơ sở","Các doanh nghiệp nhà nước và đơn vị sự nghiệp công lập, có sự chỉ đạo trực tiếp của chính quyền địa phương"],a:1,exp:"Nòng cốt là Bộ đội địa phương và Dân quân tự vệ, toàn dân và hệ thống chính trị tham gia.",lv:"Dễ"},
+      {q:"Ban Chỉ đạo phòng không nhân dân (theo sách) được thành lập ở mấy cấp?",o:["2 cấp: Trung ương và tỉnh (thành phố), trong đó cấp tỉnh trực tiếp chỉ đạo toàn bộ các huyện, xã trên địa bàn","3 cấp: Trung ương, tỉnh (thành phố) và huyện, không thành lập ở cấp quân khu mà do Bộ Quốc phòng chỉ đạo trực tiếp","5 cấp: Trung ương, quân khu, tỉnh (thành phố), huyện và xã, được thành lập đồng loạt ở tất cả các địa phương","4 cấp: Trung ương, quân khu, tỉnh (thành phố), huyện thuộc địa bàn trọng điểm"],a:3,exp:"Ban Chỉ đạo PKND được thành lập ở 4 cấp: Trung ương – quân khu – tỉnh/thành phố – huyện thuộc địa bàn trọng điểm.",lv:"Dễ"},
+      {q:"Công tác phòng không nhân dân được chuẩn bị và triển khai như thế nào?",o:["Chuẩn bị từ thời bình, triển khai khi có biểu hiện hoặc hành động xâm nhập, tiến công đường không của địch","Chỉ bắt đầu chuẩn bị khi chiến tranh đã nổ ra, sau đó mới triển khai đồng loạt trên toàn bộ các địa bàn của cả nước","Chỉ chuẩn bị và triển khai ở cấp Trung ương, các địa phương phải chờ có lệnh rồi mới được thực hiện nhiệm vụ","Chỉ do lực lượng chuyên nghiệp chuẩn bị và triển khai, nhân dân và các cơ quan không tham gia vào khâu nào"],a:0,exp:"Chuẩn bị từ thời bình, triển khai khi có biểu hiện/hành động xâm nhập, tiến công đường không.",lv:"Dễ"},
+      {q:"Lực lượng nào làm nòng cốt trong cứu thương khi khắc phục hậu quả?",o:["Dân quân tự vệ làm nòng cốt, phối hợp cùng các lực lượng khác tại cơ sở","Công an nhân dân làm nòng cốt, phối hợp cùng các lực lượng khác tại cơ sở","Lực lượng y tế làm nòng cốt, phối hợp cùng các lực lượng khác tại cơ sở","Phòng cháy chữa cháy làm nòng cốt, phối hợp cùng các lực lượng khác tại cơ sở"],a:2,exp:"Lực lượng y tế làm nòng cốt trong cứu thương, phối hợp các lực lượng khác tại cơ sở.",lv:"Dễ"},
+      {q:"Lực lượng cứu thương được chia thành mấy tuyến?",o:["2 tuyến: sơ cứu tại chỗ ngay nơi bị thương và điều trị chuyên sâu tại các bệnh viện tuyến Trung ương","3 tuyến: sơ cứu tại chỗ; cấp cứu tại trạm y tế xã; điều trị tại bệnh viện cấp tỉnh, không qua cấp huyện","5 tuyến: sơ cứu tại chỗ; trạm xã; bệnh viện huyện; bệnh viện tỉnh; bệnh viện Trung ương hoặc quân khu","4 tuyến: sơ cứu tại chỗ; cấp cứu ban đầu tại trạm xã/bệnh xá; bệnh viện cấp huyện; bệnh viện cấp tỉnh"],a:3,exp:"4 tuyến: sơ cứu tại chỗ → trạm xã/bệnh xá → BV huyện → BV tỉnh.",lv:"Dễ"},
+      {q:"Tháng 12/1972, Mỹ dùng loại máy bay nào đánh phá Hà Nội mạnh mẽ (mở đầu bài học)?",o:["Máy bay ném bom chiến lược B-52, được gọi là “pháo đài bay”","Máy bay tiêm kích đa năng F-16, được gọi là “chim ưng chiến đấu”","Máy bay cường kích A-10, được gọi là “Thunderbolt II” của Mỹ","Máy bay tiêm kích hạng nặng F-15, được gọi là “đại bàng” của Mỹ"],a:0,exp:"Mỹ dùng B-52 (“pháo đài bay”) đánh phá Hà Nội tháng 12/1972.",lv:"Dễ"},
+      {q:"Lực lượng chuyên môn phòng không nhân dân gồm những lực lượng nào?",o:["Chỉ gồm lực lượng trinh sát, thông báo và lực lượng đánh địch đường không; còn các việc sơ tán, phòng tránh, cứu thương, cứu hỏa, cứu sập do nhân dân tự lo liệu lấy, không có tổ chức chuyên môn","Trinh sát – quan sát – thông báo – báo động; ngụy trang – sơ tán – phòng tránh; đánh địch đường không; phục vụ chiến đấu, bảo đảm; khắc phục hậu quả (cứu hỏa, cứu thương, cứu sập)","Lực lượng không quân, phòng không chính quy, công an nhân dân và các đơn vị tên lửa, ra-đa thuộc Quân chủng Phòng không – Không quân cùng các sân bay quân sự trọng yếu","Chỉ gồm dân quân tự vệ và bộ đội địa phương, đảm nhiệm cả trinh sát, đánh địch, sơ tán, cứu hộ mà không cần thêm lực lượng chuyên môn hay sự tham gia của các cơ quan"],a:1,exp:"Gồm đầy đủ: trinh sát–thông báo–báo động; ngụy trang–sơ tán–phòng tránh; đánh địch; phục vụ chiến đấu; khắc phục hậu quả.",lv:"Trung bình"},
+      {q:"Lực lượng chuyên môn được tổ chức thành tổ (đội) từ đâu?",o:["Chỉ từ các đơn vị quân đội chính quy do Bộ Quốc phòng điều động xuống địa phương để thực hiện nhiệm vụ","Chỉ từ lực lượng dân quân tự vệ cấp xã, phường được tuyển chọn và huấn luyện riêng cho từng nhiệm vụ","Từ lực lượng các cơ quan, tổ chức, lực lượng vũ trang địa phương và toàn dân tham gia","Chỉ từ lực lượng chuyên trách của Bộ Quốc phòng, các cơ quan và tổ chức dân sự không tham gia vào"],a:2,exp:"Tổ (đội) chuyên môn được tổ chức từ cơ quan, tổ chức, LLVT địa phương và toàn dân.",lv:"Trung bình"},
+      {q:"Khi tiến công đường không, địch tập trung đánh phá vào những mục tiêu chính nào?",o:["Trụ sở lãnh đạo Đảng, Nhà nước, Chính phủ; sở chỉ huy; đài phát thanh, truyền hình; khu công nghiệp quốc phòng; đầu mối giao thông, sân bay, cảng; lực lượng phòng không – không quân; khu tập trung quân","Chủ yếu là khu dân cư nông thôn, trường học, bệnh viện, chùa chiền và các công trình văn hóa, tôn giáo trên khắp địa bàn cả nước, nhằm gây hoang mang; không đánh vào các mục tiêu quân sự, kinh tế trọng yếu","Chỉ các sân bay quân sự, cảng biển và bến bãi tập kết hàng hóa; còn các cơ quan lãnh đạo, sở chỉ huy, đài phát thanh, truyền hình, khu công nghiệp quốc phòng thì địch không coi là mục tiêu chính","Chủ yếu là vùng sản xuất nông nghiệp, đồng ruộng, hồ chứa thủy lợi và làng nghề truyền thống ở đồng bằng nhằm làm suy yếu hậu phương, tránh các mục tiêu quân sự, giao thông và các cơ quan đầu não"],a:0,exp:"Địch tập trung vào trụ sở lãnh đạo, sở chỉ huy, đài phát thanh–truyền hình, khu CNQP, đầu mối GT, sân bay, cảng, lực lượng PK–KQ và khu tập trung quân.",lv:"Trung bình"},
+      {q:"Thủ đoạn tiến công đường không của địch thường là?",o:["Chỉ tiến công vào ban ngày, theo một hướng duy nhất, báo trước thời gian và mục tiêu để tránh gây thiệt hại lớn về người và tài sản của nhân dân ta; không giành quyền làm chủ trên không và không đánh vào các mục tiêu quan trọng","Chủ yếu dùng bộ binh đổ bộ đường không, đánh chiếm từng khu vực một cách chậm rãi, không phối hợp với hoạt động tình báo, trinh sát và chiến tranh tâm lý, tránh đánh phá ban đêm, kéo dài nhiều tháng liền mới kết thúc một đợt tiến công","Chỉ đánh phá các công trình dân dụng ở nông thôn, tránh đụng chạm tới sân bay, cảng và các đầu mối giao thông trọng yếu để giữ lực lượng lâu dài, không dùng chiến tranh thông tin, tâm lý","Tăng cường tình báo, trinh sát; hành động bí mật, bất ngờ; tiến công nhiều hướng, từ xa; đánh phá đồng loạt, liên tục cả ngày đêm; giành quyền làm chủ trên không; phối hợp chiến tranh thông tin, tâm lý"],a:3,exp:"Thủ đoạn điển hình: bí mật – bất ngờ – nhiều hướng – đồng loạt – liên tục – giành làm chủ trên không – phối hợp chiến tranh thông tin, tâm lý.",lv:"Trung bình"},
+      {q:"Nội dung xây dựng công trình phòng không nhân dân thời bình gồm?",o:["Chỉ xây dựng các hầm trú ẩn cá nhân và tập thể tại nơi ở, còn các công trình khác như đài quan sát, khu sơ tán, ngụy trang chỉ được làm khi chiến tranh đã xảy ra và có lệnh của cấp trên","Chỉ xây dựng hệ thống đài quan sát, thông báo và báo động ở các đô thị lớn, không cần công trình trú ẩn, ngụy trang, nghi binh hay khu sơ tán nào cả vì sẽ gây tốn kém lớn cho ngân sách","Hệ thống đài quan sát và thông báo báo động; công trình phòng tránh trú ẩn; khu sơ tán phân tán; công trình ngụy trang nghi binh; trận địa phòng tránh, đánh địch hỏa lực đường không","Chỉ xây dựng các công trình ngụy trang, nghi binh bên ngoài; việc đào hầm, làm đài quan sát và chuẩn bị khu sơ tán do người dân tự lo liệu khi có chiến sự xảy ra trên địa bàn"],a:2,exp:"Thời bình xây đầy đủ: đài quan sát–thông báo–báo động; công trình trú ẩn; khu sơ tán; ngụy trang–nghi binh; trận địa đánh địch.",lv:"Trung bình"},
+      {q:"Nguyên tắc tổ chức, hoạt động phòng không nhân dân là gì?",o:["Do chính quyền mỗi địa phương tự quyết định và tự tổ chức thực hiện, không cần điều hành thống nhất từ Trung ương; lực lượng không quân chính quy làm nòng cốt, còn nhân dân và dân quân tự vệ chỉ đóng vai trò hỗ trợ","Đặt dưới sự lãnh đạo của Đảng; điều hành tập trung thống nhất từ Trung ương đến địa phương theo hướng dẫn của Bộ Quốc phòng; toàn dân và lực lượng vũ trang thực hiện, Bộ đội địa phương và Dân quân tự vệ làm nòng cốt","Chỉ do Ban Chỉ đạo cấp tỉnh quyết định và chỉ huy; người dân, cơ quan và doanh nghiệp không phải tham gia vì đã có lực lượng quân đội chuyên nghiệp đảm nhiệm; Bộ Quốc phòng chỉ giám sát chung, không hướng dẫn các cấp thực hiện","Do lực lượng dân quân tự vệ tự tổ chức, tự chỉ huy theo từng cơ sở; Đảng và Bộ Quốc phòng chỉ giám sát, không trực tiếp chỉ đạo; công an nhân dân làm nòng cốt, còn toàn dân chỉ tham gia khi được huy động, không có vai trò gì trong kế hoạch"],a:1,exp:"Nguyên tắc: Đảng lãnh đạo – điều hành tập trung thống nhất – toàn dân + LLVT thực hiện – BĐĐP & DQTV nòng cốt.",lv:"Trung bình"},
+      {q:"Kế hoạch phòng không nhân dân được xây dựng ở những cấp nào?",o:["Chỉ ở cấp Trung ương và cấp quân khu, các địa phương chỉ thực hiện theo kế hoạch chung đã có sẵn từ trên","Chỉ ở cấp tỉnh (thành phố) và cấp huyện (quận, thị xã), còn cấp xã không xây dựng kế hoạch riêng của mình","Chỉ ở cấp quân khu, do Bộ Tư lệnh quân khu xây dựng chung cho toàn bộ các địa phương trong khu vực","Quân khu, tỉnh (thành phố), huyện (quận, thị xã) và xã (phường, thị trấn)"],a:3,exp:"Kế hoạch PKND được xây dựng từ cấp quân khu xuống đến xã/phường/thị trấn.",lv:"Trung bình"},
+      {q:"Lực lượng chữa cháy khi khắc phục hậu quả lấy nòng cốt là?",o:["Lực lượng phòng cháy chữa cháy, kết hợp với dân quân tự vệ và quần chúng ở cơ sở","Lực lượng dân quân tự vệ, kết hợp với bộ đội địa phương và quần chúng ở cơ sở trên địa bàn","Lực lượng y tế các cấp, kết hợp với dân quân tự vệ và quần chúng ở cơ sở trên địa bàn","Lực lượng bộ đội địa phương, kết hợp với công an xã và quần chúng ở cơ sở trên địa bàn"],a:0,exp:"Nòng cốt chữa cháy là lực lượng PCCC kết hợp DQTV và quần chúng cơ sở.",lv:"Trung bình"},
+      {q:"Lực lượng phục vụ chiến đấu, bảo đảm có nhiệm vụ chính là?",o:["Trực tiếp bắn máy bay địch bằng súng bộ binh và súng máy phòng không ở các cơ quan, xí nghiệp, làng xã","Tuyên truyền, giáo dục cho nhân dân về âm mưu, thủ đoạn tiến công đường không của địch trong chiến tranh","Bảo đảm đạn dược, tải thương, đào đắp công sự, sửa chữa đường giao thông phục vụ chiến đấu","Tổ chức sơ tán trẻ em, người già yếu, phụ nữ mang thai ra khỏi những vùng trọng điểm bị đánh phá"],a:2,exp:"Nhiệm vụ chính: bảo đảm đạn dược, tải thương, đào đắp công sự, sửa đường phục vụ chiến đấu.",lv:"Trung bình"},
+      {q:"Nội dung tuyên truyền, giáo dục về phòng không nhân dân gồm?",o:["Chỉ tuyên truyền lịch sử các cuộc chiến tranh phá hoại bằng không quân của đế quốc Mỹ và chiến thắng “Hà Nội – Điện Biên Phủ trên không” năm 1972, không phổ biến nội dung hay biện pháp phòng tránh hiện nay","Vị trí, chức năng, nguyên tắc; hoạt động thời bình và thời chiến; hệ thống thông báo báo động, công trình phòng tránh, ngụy trang, khu sơ tán; phương án cứu hộ, cứu nạn, cứu thương và khắc phục hậu quả","Chỉ hướng dẫn cách sử dụng, bảo quản các loại vũ khí phòng không hiện đại như tên lửa, pháo cao xạ, ra-đa cho người dân và học sinh, không phổ biến về công trình phòng tránh, báo động, sơ tán và cứu hộ","Chỉ tuyên truyền về tình hình biên giới, biển đảo và chủ quyền lãnh thổ, còn nội dung phòng không nhân dân thì do quân đội phổ biến riêng, nhân dân và học sinh không cần phải tìm hiểu thêm"],a:1,exp:"Tuyên truyền đầy đủ về vị trí–chức năng–nguyên tắc, hoạt động thời bình/chiến, hệ thống báo động–công trình–sơ tán và phương án khắc phục hậu quả.",lv:"Trung bình"},
+      {q:"Nội dung nào CHỈ có trong thời chiến (không thuộc thời bình)?",o:["Tổ chức sơ tán, phân tán nhân dân và trực tiếp đánh địch tiến công đường không","Xây dựng hệ thống đài quan sát, thông báo và báo động ở các địa bàn trọng điểm","Huấn luyện, diễn tập phòng không nhân dân kết hợp diễn tập khu vực phòng thủ","Thành lập Ban Chỉ đạo và xây dựng kế hoạch phòng không nhân dân các cấp"],a:0,exp:"Sơ tán phân tán và trực tiếp đánh địch đường không chỉ thực hiện trong thời chiến.",lv:"Khó"},
+      {q:"Điểm khác biệt cơ bản giữa phòng không nhân dân thời bình và thời chiến là gì?",o:["Thời chiến chỉ tập trung xây dựng thêm công trình, còn các nội dung huấn luyện, diễn tập, tuyên truyền và xây dựng kế hoạch thì chỉ có ở thời bình mà thôi, thời chiến không thực hiện nữa","Thời bình không cần thành lập Ban Chỉ đạo và xây dựng kế hoạch, các nội dung này chỉ bắt đầu được thực hiện khi chiến tranh xảy ra, còn trước đó thì chưa phải làm gì cả","Thời chiến không còn huấn luyện, tuyên truyền và xây dựng công trình, mà chuyển hoàn toàn sang nhiệm vụ đánh địch đường không, còn các nội dung thời bình đều bị bãi bỏ","Thời chiến thực hiện đầy đủ nội dung thời bình và bổ sung trinh sát – quan sát – thông báo báo động, sơ tán phân tán, đánh địch đường không, khắc phục hậu quả"],a:3,exp:"Thời chiến = toàn bộ nội dung thời bình + trinh sát–báo động, sơ tán, đánh địch, khắc phục hậu quả.",lv:"Khó"},
+      {q:"Trong thời chiến, sơ tán phân tán có những hình thức chính nào?",o:["Chỉ có một hình thức duy nhất là sơ tán toàn bộ dân cư ra khỏi địa bàn, kể cả lực lượng bám trụ sản xuất và chiến đấu ở cơ sở, đến các tỉnh khác ở xa vùng bị đánh phá","Sơ tán đến nơi ổn định (trẻ em, người già yếu, phụ nữ mang thai ở vùng trọng điểm); sơ tán khẩn cấp (khu vực nguy cơ cao); sơ tán tại chỗ (lực lượng bám trụ)","Chỉ sơ tán lực lượng vũ trang và cán bộ chủ chốt, còn nhân dân, trẻ em, người già, phụ nữ mang thai vẫn ở lại tại chỗ để duy trì sản xuất và sinh hoạt bình thường","Không tổ chức sơ tán mà chỉ phòng tránh tại chỗ bằng hầm trú ẩn, hào giao thông ở từng gia đình, cơ quan, đơn vị; việc sơ tán khẩn cấp hay đến nơi ổn định đều không thực hiện"],a:1,exp:"Ba hình thức: sơ tán đến nơi ổn định – sơ tán khẩn cấp – sơ tán tại chỗ (bám trụ).",lv:"Khó"},
+      {q:"Tổ chức đánh địch đường không chủ yếu dựa vào lực lượng và hình thức nào?",o:["Lực lượng không quân chính quy cùng các biên đội tiêm kích hiện đại, đánh chặn địch từ xa trên toàn bộ vùng trời của đất nước, không cần lực lượng tại chỗ ở cơ sở hay dân quân tự vệ","Các tổ hợp tên lửa phòng không tầm xa của quân đội, bố trí cố định theo trận địa đã quy hoạch sẵn tại các thành phố lớn, không dùng súng bộ binh hay súng máy ở cơ sở","Đơn vị súng máy phòng không của Bộ đội địa phương, Dân quân tự vệ kết hợp tổ bắn máy bay tầm thấp bằng súng bộ binh ở cơ quan, xí nghiệp, làng xã tạo lưới lửa dày đặc","Lực lượng công an nhân dân và dân phòng ở cơ sở, chỉ sử dụng vũ khí nhẹ để giữ gìn trật tự, an ninh và bắt giữ giặc lái khi máy bay bị bắn rơi, không trực tiếp bắn máy bay"],a:2,exp:"Dựa vào súng máy PK của BĐĐP–DQTV kết hợp tổ bắn máy bay tầm thấp bằng súng bộ binh tạo lưới lửa dày đặc.",lv:"Khó"},
+      {q:"Nội dung khắc phục thiệt hại, hậu quả gồm những việc gì?",o:["Tổ chức cứu sập; cứu thương (4 tuyến); chữa cháy; ổn định đời sống nhân dân, khôi phục sản xuất","Chỉ tổ chức cứu thương theo 4 tuyến cho người bị thương, còn việc chữa cháy và cứu sập do nhân dân tự thực hiện","Chỉ tổ chức chữa cháy và dập tắt các đám cháy, còn cứu thương, cứu sập và ổn định đời sống do cấp trên lo liệu","Chỉ tổ chức sơ tán nhân dân, huy động lực lượng đào hầm, hào và xây dựng thêm công trình phòng tránh mới"],a:0,exp:"Khắc phục hậu quả gồm: cứu sập – cứu thương (4 tuyến) – chữa cháy – ổn định đời sống, khôi phục sản xuất.",lv:"Khó"},
+      {q:"Trách nhiệm của CÔNG DÂN trong thực hiện phòng không nhân dân gồm?",o:["Chủ yếu đóng góp tiền của, vật chất cho Ban Chỉ đạo phòng không nhân dân; việc tham gia các tổ chuyên môn, huấn luyện, diễn tập, tuyên truyền là của riêng lực lượng vũ trang, công dân không có trách nhiệm thực hiện bất kỳ nội dung nào theo kế hoạch của địa phương","Chỉ tham gia tuyên truyền cho người thân và hàng xóm; không phải thực hiện kế hoạch của chính quyền, không phải tham gia huấn luyện, diễn tập hoặc tổ chuyên môn, cũng không cần giúp đỡ gia đình chính sách hay người tham gia chiến đấu bảo vệ vùng trời","Thực hiện nghiêm kế hoạch, văn bản pháp luật; tham gia tổ (đội) chuyên môn khi được huy động; tham gia tuyên truyền, huấn luyện, diễn tập; thăm hỏi, giúp đỡ gia đình chính sách, người tham gia chiến đấu bảo vệ vùng trời","Chỉ tự xây hầm trú ẩn cho gia đình mình; còn việc thực hiện kế hoạch, báo động, tham gia huấn luyện, diễn tập và chăm lo gia đình chính sách thuộc trách nhiệm riêng của chính quyền các cấp và lực lượng vũ trang ở địa phương"],a:2,exp:"Công dân phải thực hiện kế hoạch–pháp luật, tham gia tổ chuyên môn, tuyên truyền–huấn luyện–diễn tập và giúp đỡ gia đình chính sách.",lv:"Khó"},
+      {q:"Trách nhiệm của HỌC SINH trong thực hiện phòng không nhân dân gồm?",o:["Trực tiếp cầm súng bắn máy bay địch cùng dân quân tự vệ; chỉ huy các tổ đánh địch tại trường học và khu dân cư nơi mình sinh sống, học tập; đồng thời tự quyết định kế hoạch sơ tán và tín hiệu báo động của lớp mình, không cần hỏi nhà trường","Chỉ cần học lý thuyết trên lớp; việc xây hầm hào, đan mũ rơm, ngụy trang, sơ tán, báo động và khắc phục hậu quả do giáo viên và lực lượng chuyên môn thực hiện thay, học sinh không phải tham gia bất kỳ hoạt động nào của nhà trường về nội dung này","Không có trách nhiệm cụ thể vì đã có nhà trường và chính quyền lo toàn bộ; học sinh chỉ cần ở nhà, không tham gia bất kỳ hoạt động nào của phòng không nhân dân, kể cả khi có báo động hoặc khi nhà trường tổ chức sơ tán cả trường","Học tập nâng cao nhận thức; thực hiện hướng dẫn của Sở GD&ĐT và nhà trường; tham gia xây dựng hầm hào, đan mũ rơm, ngụy trang; thực hiện kế hoạch sơ tán, tín hiệu báo động; tham gia khắc phục hậu quả"],a:3,exp:"Học sinh: học tập nhận thức, thực hiện hướng dẫn nhà trường, xây hầm hào–đan mũ rơm–ngụy trang, thực hiện sơ tán–báo động và khắc phục hậu quả.",lv:"Khó"},
+      {q:"Học sinh KHÔNG có trách nhiệm nào sau đây?",o:["Tham gia xây dựng hầm, hào trú ẩn, đan mũ rơm cùng với nhà trường và địa phương khi có yêu cầu","Trực tiếp tổ chức và chỉ huy lực lượng đánh địch tiến công đường không bảo vệ trường","Thực hiện nghiêm kế hoạch sơ tán và tín hiệu báo động do nhà trường và chính quyền đã quy định","Tham gia khắc phục hậu quả tại trường học và nơi ở sau khi địch đánh phá, theo hướng dẫn"],a:1,exp:"Học sinh không có trách nhiệm trực tiếp tổ chức, chỉ huy lực lượng đánh địch đường không.",lv:"Khó"},
+      {q:"Theo sách, Ban Chỉ đạo phòng không nhân dân cấp huyện được thành lập ở đâu?",o:["Những huyện, quận, thị xã, thành phố thuộc tỉnh là địa bàn trọng điểm phòng không nhân dân","Tất cả các huyện, quận, thị xã, thành phố thuộc tỉnh, không phân biệt có là địa bàn trọng điểm hay không","Chỉ các thành phố lớn, đô thị loại một có đông dân cư và nhiều khu công nghiệp tập trung trong cả nước","Chỉ những huyện biên giới, hải đảo thuộc tỉnh, nơi tiếp giáp trực tiếp với lãnh thổ của nước ngoài"],a:0,exp:"Ban Chỉ đạo cấp huyện chỉ thành lập ở những địa bàn trọng điểm PKND.",lv:"Khó"},
+      {q:"Công trình phòng tránh trú ẩn được xây dựng ở đâu?",o:["Chỉ ở các cơ quan nhà nước, trụ sở Đảng, chính quyền và những đơn vị sự nghiệp công lập quan trọng","Chỉ ở khu vực biên giới, hải đảo và những nơi có doanh trại quân đội đóng quân thường xuyên","Chỉ ở khu doanh trại quân đội, sân bay, trận địa phòng không và các căn cứ hậu cần của lực lượng vũ trang","Nhà ở, nơi làm việc, nơi công cộng, trên đường bộ…; công trình tập thể; công trình cất giấu tài sản"],a:3,exp:"Công trình trú ẩn được xây ở nhà ở, nơi làm việc, nơi công cộng, đường bộ, công trình tập thể và nơi cất giấu tài sản.",lv:"Khó"},
+      {q:"Khi tổ chức đánh địch đường không cần vận dụng hình thức chiến thuật nào?",o:["Chỉ phòng thủ cố định tại các trận địa đã xây dựng sẵn, không cơ động, không phục kích, không đón lõng","Chỉ sử dụng tên lửa phòng không tầm cao bắn từ xa, không dùng súng bộ binh và súng máy phòng không","Thường xuyên cơ động, phục kích, đón lõng, kết hợp vây bắt giặc lái khi máy bay bị bắn rơi","Chỉ bố trí lực lượng cố định tại một điểm và chờ máy bay địch bay vào tầm bắn rồi mới nổ súng"],a:2,exp:"Hình thức: cơ động – phục kích – đón lõng – kết hợp vây bắt giặc lái.",lv:"Khó"},
+      {q:"Hệ thống thông báo, báo động sử dụng những phương tiện nào?",o:["Chỉ dùng loa phát thanh của xã, phường và chỉ phát đi một lần vào ban ngày khi máy bay địch đã bay vào tới khu vực, không đặt ở trường học, nhà máy hay nơi công cộng khác","Đài phát thanh, còi điện, kẽng, trống, loa… ở trường học, cơ quan, nhà máy, nhà ga, bến xe, trục đường… để phát hiện địch từ sớm, từ xa và thông báo kịp thời","Chỉ dùng còi điện đặt tại sở chỉ huy và trụ sở Ủy ban nhân dân, không đặt ở trường học, nhà máy, nhà ga, bến xe hay trên các trục đường; báo động khi địch đã ném bom","Chỉ dùng điện thoại và tin nhắn thông báo riêng cho từng cán bộ, không dùng đài, còi, kẽng, trống hay loa thông báo chung cho nhân dân ở các cơ quan, trường học, nhà máy"],a:1,exp:"Hệ thống đa phương tiện: đài, còi, kẽng, trống, loa bố trí rộng rãi để phát hiện sớm và thông báo kịp thời.",lv:"Khó"},
+      {q:"Mục tiêu nào KHÔNG phải mục tiêu chính địch tập trung đánh phá bằng đường không?",o:["Khu dân cư thuần nông thôn, không có giá trị quân sự hay kinh tế quan trọng","Trụ sở lãnh đạo Đảng, Nhà nước, Chính phủ và các sở chỉ huy quan trọng của ta","Khu công nghiệp quốc phòng, đầu mối giao thông, sân bay và các cảng quan trọng","Lực lượng phòng không, không quân và những khu tập trung quân của chúng ta"],a:0,exp:"Khu dân cư thuần nông thôn không phải mục tiêu chính; địch tập trung vào mục tiêu quân sự–chính trị–kinh tế trọng yếu.",lv:"Khó"},
+      {q:"Tổ chức diễn tập phòng không nhân dân có thể kết hợp với loại diễn tập nào?",o:["Chỉ tiến hành độc lập, tách riêng khỏi mọi nội dung diễn tập khác của địa phương, mỗi năm một lần ở cấp tỉnh, không kết hợp với diễn tập khu vực phòng thủ ở các cấp","Chỉ tổ chức ở cấp xã, phường, thị trấn do dân quân tự vệ thực hiện, không kết hợp với diễn tập của cấp nào khác và không có sự tham gia của chính quyền, các cơ quan","Chỉ kết hợp với huấn luyện của lực lượng không quân và tên lửa phòng không chính quy của quân đội trên cả nước, không liên quan đến khu vực phòng thủ của địa phương","Diễn tập khu vực phòng thủ địa phương, gồm các nội dung chỉ huy – tham mưu, thông báo báo động, ngụy trang sơ tán phòng tránh, đánh địch, khắc phục hậu quả"],a:3,exp:"Diễn tập PKND thường kết hợp với diễn tập khu vực phòng thủ địa phương.",lv:"Khó"},
+      {q:"Lực lượng nào vừa là nòng cốt vừa trực tiếp tạo lưới lửa phòng không dày đặc ở cơ sở?",o:["Không quân và phòng không chính quy cùng các trận địa tên lửa tầm xa ở các đô thị lớn","Bộ đội địa phương và Dân quân tự vệ cùng các đơn vị súng máy phòng không ở cơ sở","Công an nhân dân và dân phòng cùng các tổ tuần tra, bảo vệ trật tự ở các khu dân cư","Lực lượng y tế và cứu hỏa cùng các đội cứu thương, chữa cháy ở các khu dân cư"],a:1,exp:"BĐĐP và DQTV cùng đơn vị súng máy PK tạo lưới lửa dày đặc ở cơ sở.",lv:"Khó"},
+      {q:"Khi xây dựng công trình phòng không nhân dân cần có gì để thuận lợi cho cứu hộ, cứu nạn?",o:["Sơ đồ hệ thống công trình, thể hiện rõ vị trí các công trình để thuận lợi cứu hộ, cứu nạn","Lực lượng bảo vệ thường trực canh gác đêm ngày tại từng công trình để chống phá hoại, bảo vệ tài sản","Hệ thống đài quan sát bố trí ngay cạnh từng công trình để theo dõi máy bay địch từ xa kịp thời","Hàng rào kiên cố bao quanh toàn bộ công trình để ngăn người ngoài ra vào tự do và gây mất trật tự"],a:0,exp:"Cần có sơ đồ hệ thống công trình để thuận lợi công tác cứu hộ, cứu nạn.",lv:"Khó"},
+      {q:"Hoạt động phòng không nhân dân thời chiến tập trung vào nội dung nào (ngoài thời bình)?",o:["Chỉ xây dựng thêm công trình phòng tránh, khu sơ tán và công trình ngụy trang, nghi binh trên khắp các địa bàn của địa phương","Chỉ tuyên truyền, giáo dục cho nhân dân về vị trí, chức năng, nguyên tắc của phòng không nhân dân và âm mưu thủ đoạn của địch","Trinh sát – quan sát – thông báo báo động; sơ tán phân tán; đánh địch tiến công đường không; khắc phục thiệt hại, hậu quả","Chỉ huấn luyện, diễn tập cho các lực lượng chuyên môn và kiểm tra, rà soát lại kế hoạch phòng không nhân dân các cấp"],a:2,exp:"Thời chiến bổ sung: trinh sát–báo động, sơ tán, đánh địch, khắc phục hậu quả.",lv:"Khó"},
+      {q:"Theo nguyên tắc, công tác phòng không nhân dân do hệ thống nào thực hiện?",o:["Chỉ riêng quân đội, gồm các đơn vị chính quy và dự bị động viên, dưới sự chỉ huy của Bộ Quốc phòng","Chỉ riêng chính quyền địa phương các cấp, do Ủy ban nhân dân tự tổ chức và điều hành theo ý chí riêng","Chỉ riêng Ban Chỉ đạo phòng không nhân dân Trung ương, các địa phương không phải tham gia thực hiện","Hệ thống chính trị, toàn dân và lực lượng vũ trang; Bộ đội địa phương và Dân quân tự vệ làm nòng cốt"],a:3,exp:"Do hệ thống chính trị + toàn dân + LLVT thực hiện, BĐĐP & DQTV nòng cốt.",lv:"Khó"},
+      {q:"Nội dung nào phản ánh đúng trách nhiệm của học sinh?",o:["Trực tiếp chỉ huy đơn vị súng máy phòng không của địa phương và tổ chức đánh địch tiến công đường không trên địa bàn nhà trường","Cùng nhà trường xây dựng hầm hào, đan mũ rơm, thực hiện ngụy trang và giữ bí mật; thực hiện sơ tán và tín hiệu báo động","Tự ý tổ chức các nhóm đánh địch, bắn máy bay bằng vũ khí tự chế mà không cần chờ hướng dẫn của nhà trường và chính quyền","Không cần tham gia gì vì đã có lực lượng chuyên môn và chính quyền lo toàn bộ công tác phòng không nhân dân ở trường"],a:1,exp:"Học sinh cùng nhà trường xây hầm hào, đan mũ rơm, ngụy trang, thực hiện sơ tán và tín hiệu báo động.",lv:"Khó"}
+    ]
+  },
+
+  /* ========== BÀI 6: SÚNG · THUỐC NỔ · VẬT CẢN · VŨ KHÍ TỰ TẠO (số liệu chuẩn file 2) ========== */
+  6: {
+    title: "Quiz Bài 6 – Súng bộ binh · Thuốc nổ · Vật cản · Vũ khí tự tạo",
+    subtitle: "Số liệu chuẩn theo sách giáo khoa GDQP&AN · 60 câu",
+    questions: [
+      {q:"Súng bộ binh là gì?",o:["Súng trang bị cho cá nhân và phân đội bộ binh","Súng trang bị cho hải quân","Súng trang bị cho xe tăng và xe thiết giáp","Súng trang bị cho không quân"],a:0,exp:"Súng bộ binh là súng trang bị cho cá nhân và phân đội bộ binh."},
+      {q:"Súng tiểu liên AK cỡ nòng bao nhiêu?",o:["12,7 mm","7,62 mm","9 mm","5,56 mm"],a:1,exp:"Cỡ nòng súng tiểu liên AK là 7,62 mm."},
+      {q:"Tầm bắn hiệu quả của súng tiểu liên AK là bao nhiêu mét?",o:["300 m","500 m","400 m","800 m"],a:2,exp:"Tầm bắn hiệu quả của AK là 400 m."},
+      {q:"Tốc độ đầu của đầu đạn súng tiểu liên AK là bao nhiêu?",o:["680 m/s","800 m/s","750 m/s","710 m/s (AK cải tiến là 715 m/s)"],a:3,exp:"Tốc độ đầu đạn AK khoảng 710 m/s (AK cải tiến 715 m/s)."},
+      {q:"Tốc độ bắn lý thuyết của súng tiểu liên AK là bao nhiêu phát/phút?",o:["600 phát/phút","500 phát/phút","400 phát/phút","700 phát/phút"],a:0,exp:"Tốc độ bắn lý thuyết của AK là 600 phát/phút."},
+      {q:"Khi bắn liên thanh, tốc độ bắn thực tế của súng tiểu liên AK khoảng bao nhiêu phát/phút?",o:["40 phát/phút","100 phát/phút","150 phát/phút","80 phát/phút"],a:1,exp:"Tốc độ bắn thực tế khi bắn liên thanh khoảng 100 phát/phút."},
+      {q:"Khối lượng của súng tiểu liên AK khi không lắp hộp tiếp đạn là bao nhiêu?",o:["3,3 kg","3,1 kg","3,8 kg","4,3 kg"],a:2,exp:"Khối lượng AK không lắp hộp tiếp đạn là 3,8 kg."},
+      {q:"Hộp tiếp đạn của súng tiểu liên AK chứa được bao nhiêu viên đạn?",o:["40 viên","20 viên","50 viên","30 viên"],a:3,exp:"Hộp tiếp đạn AK chứa 30 viên."},
+      {q:"Súng tiểu liên AK có cấu tạo gồm bao nhiêu bộ phận chính?",o:["11 bộ phận","9 bộ phận","10 bộ phận","12 bộ phận"],a:0,exp:"AK có 11 bộ phận chính."},
+      {q:"Thuốc nổ Trinitrotoluen (TNT) bắt đầu nóng chảy ở nhiệt độ bao nhiêu?",o:["100°C","81°C","120°C","61°C"],a:1,exp:"TNT bắt đầu nóng chảy ở 81°C."},
+      {q:"Thuốc nổ TNT nổ ở nhiệt độ khoảng bao nhiêu?",o:["300°C","250°C","350°C","400°C"],a:2,exp:"TNT nổ ở khoảng 350°C."},
+      {q:"Thuốc nổ C4 gồm bao nhiêu phần trăm Hexogen?",o:["90%","70%","60%","80%"],a:3,exp:"C4 chứa khoảng 80% Hexogen."},
+      {q:"Thuốc nổ C4 khi đốt nóng đến khoảng bao nhiêu độ thì cháy?",o:["190°C","170°C","150°C","210°C"],a:0,exp:"C4 cháy khi đốt nóng đến khoảng 190°C."},
+      {q:"Bộ đồ dùng gây nổ thường gồm những bộ phận nào?",o:["Kíp điện, nụ xuỳ và dây cháy nhanh","Kíp thường, nụ xuỳ và dây cháy chậm","Chỉ có kíp và dây cháy chậm","Kíp thường, dây điện và pin"],a:1,exp:"Bộ đồ dùng gây nổ gồm kíp thường, nụ xuỳ và dây cháy chậm."},
+      {q:"Tốc độ cháy trung bình của dây cháy chậm trong không khí là bao nhiêu?",o:["2 cm/s","3 cm/s","1 cm/s","0,5 cm/s"],a:2,exp:"Tốc độ cháy trung bình của dây cháy chậm khoảng 1 cm/s."},
+      {q:"Vật cản được phân loại thành mấy loại chính?",o:["Vật cản cố định và vật cản di động","Vật cản cứng và vật cản mềm","Vật cản tạm thời và vật cản lâu dài","Vật cản tự nhiên và vật cản nhân tạo"],a:3,exp:"Vật cản phân thành vật cản tự nhiên và vật cản nhân tạo."},
+      {q:"Vũ khí tự tạo là gì?",o:["Vũ khí có cấu tạo và nguyên lí hoạt động đơn giản, dễ chế tạo bằng phương pháp thủ công, dùng vật liệu tại chỗ","Vũ khí chỉ dùng trong huấn luyện","Vũ khí chỉ dùng cho lực lượng đặc biệt","Vũ khí hiện đại được nhập khẩu"],a:0,exp:"Vũ khí tự tạo có cấu tạo, nguyên lý đơn giản, dễ chế tạo thủ công bằng vật liệu tại chỗ."},
+      {q:"Trong chiến dịch Điện Biên Phủ, bộ đội ta đã bố trí gần bao nhiêu kg thuốc nổ mạnh trong lòng đồi A1?",o:["800 kg","1000 kg","1500 kg","500 kg"],a:1,exp:"Trong chiến dịch Điện Biên Phủ, bộ đội bố trí gần 1000 kg thuốc nổ mạnh trong lòng đồi A1."},
+      {q:"Súng tiểu liên AK cải tiến có mấy loại chính?",o:["3 loại","4 loại","2 loại (AKM và AKMS)","1 loại"],a:2,exp:"AK cải tiến có 2 loại chính: AKM và AKMS."},
+      {q:"Điểm khác của AKM so với AK thường là gì?",o:["Có báng súng bằng sắt gập lại được","Có ống phóng lựu","Có kính ngắm quang học","Có bộ phận giảm nảy lắp ở đầu súng và lấy giảm tốc"],a:3,exp:"AKM khác AK thường ở bộ phận giảm nảy lắp ở đầu súng và cơ cấu lấy giảm tốc."},
+      {q:"Súng trung liên RPD cỡ nòng bao nhiêu?",o:["7,62 mm","14,5 mm","12,7 mm","5,56 mm"],a:0,exp:"Súng trung liên RPD cỡ nòng 7,62 mm."},
+      {q:"Tầm bắn thẳng đối với mục tiêu người nằm của súng tiểu liên AK là bao nhiêu mét?",o:["300 m","350 m","400 m","450 m"],a:1,exp:"Tầm bắn thẳng với mục tiêu người nằm là 350 m."},
+      {q:"Tầm bắn thẳng đối với mục tiêu người chạy của súng tiểu liên AK là bao nhiêu mét?",o:["550 m","450 m","525 m","500 m"],a:2,exp:"Tầm bắn thẳng với mục tiêu người chạy là 525 m."},
+      {q:"Tầm bắn tiêu diệt mục tiêu mặt đất, mặt nước của súng tiểu liên AK là bao nhiêu mét?",o:["600 m","1000 m","700 m","800 m"],a:3,exp:"Tầm bắn tiêu diệt mục tiêu mặt đất/mặt nước là 800 m."},
+      {q:"Khi lắp đủ 30 viên đạn, khối lượng của súng tiểu liên AK là bao nhiêu?",o:["4,3 kg","4,0 kg","4,5 kg","3,8 kg"],a:0,exp:"Khi lắp đủ 30 viên, khối lượng AK là 4,3 kg."},
+      {q:"Khối lượng của súng AKMS khi không lắp hộp tiếp đạn là bao nhiêu?",o:["3,8 kg","3,3 kg","3,1 kg","3,6 kg"],a:1,exp:"Khối lượng AKMS không lắp hộp tiếp đạn là 3,3 kg."},
+      {q:"Thước ngắm của súng tiểu liên AK ghi số từ bao nhiêu đến bao nhiêu?",o:["Từ 1 đến 6","Từ 1 đến 10","Từ 1 đến 8","Từ 2 đến 8"],a:2,exp:"Thước ngắm AK ghi số từ 1 đến 8."},
+      {q:"Nguyên lí hoạt động của súng tiểu liên AK dựa trên cơ sở nào?",o:["Sử dụng lực kéo của xạ thủ","Sử dụng điện","Sử dụng lò xo đẩy về","Sử dụng năng lượng khí thuốc phụt qua lỗ trích khí thuốc"],a:3,exp:"Nguyên lý: sử dụng năng lượng khí thuốc phụt qua lỗ trích khí thuốc."},
+      {q:"Khi tháo súng tiểu liên AK, bước đầu tiên là gì?",o:["Tháo hộp tiếp đạn và kiểm tra súng","Tháo thông nòng","Tháo nắp hộp khóa nòng","Tháo ống đựng phụ tùng"],a:0,exp:"Bước đầu tiên khi tháo súng: tháo hộp tiếp đạn và kiểm tra súng (an toàn)."},
+      {q:"Khi lắp súng tiểu liên AK, thứ tự các bước như thế nào so với khi tháo?",o:["Làm giống hệt khi tháo","Làm ngược lại khi tháo (bộ phận nào tháo ra sau thì lắp vào trước)","Làm theo ý muốn","Lắp hộp tiếp đạn trước tiên"],a:1,exp:"Lắp súng theo thứ tự ngược lại khi tháo."},
+      {q:"Thuốc nổ TNT có màu gì?",o:["Trắng đục","Xám","Vàng nhạt","Đen"],a:2,exp:"TNT có màu vàng nhạt."},
+      {q:"Thuốc nổ TNT bắt cháy ở nhiệt độ bao nhiêu?",o:["250°C","400°C","350°C","310°C"],a:3,exp:"TNT bắt cháy ở khoảng 310°C."},
+      {q:"Thuốc nổ C4 có mùi như thế nào?",o:["Mùi hắc","Mùi ngọt","Mùi nhựa thông","Không có mùi"],a:0,exp:"C4 có mùi hắc đặc trưng."},
+      {q:"Kíp thường được phân ra bao nhiêu cỡ số?",o:["Từ 1 đến 5","Từ 1 đến 10","Từ 1 đến 8","Từ 1 đến 12"],a:1,exp:"Kíp thường phân từ số 1 đến số 10."},
+      {q:"Trong thực tế thường dùng kíp số nào?",o:["Số 4, 6, 8","Số 8, 10, 12","Số 6, 8, 10","Số 2, 4, 6"],a:2,exp:"Thực tế thường dùng kíp số 6, 8, 10."},
+      {q:"Nụ xuỳ dùng để làm gì?",o:["Gây nổ trực tiếp thuốc nổ","Bảo quản thuốc nổ","Làm chậm tốc độ cháy","Phát lửa đốt cháy dây cháy chậm hoặc gây nổ kíp"],a:3,exp:"Nụ xuỳ dùng để phát lửa đốt cháy dây cháy chậm hoặc gây nổ kíp."},
+      {q:"Vật cản nhân tạo gồm những loại nào?",o:["Vật cản nổ và vật cản không nổ","Chỉ có vật cản không nổ","Chỉ có vật cản nổ","Chỉ có hàng rào thép gai"],a:0,exp:"Vật cản nhân tạo gồm vật cản nổ và vật cản không nổ."},
+      {q:"Ví dụ về vật cản không nổ là gì?",o:["Lượng nổ mạnh","Hàng rào thép gai, hàng rào tre, hào, hố","Mìn chống tăng","Mìn chống bộ binh"],a:1,exp:"Vật cản không nổ: hàng rào thép gai, hàng rào tre, hào, hố…"},
+      {q:"Vũ khí tự tạo có đặc điểm gì?",o:["Cấu tạo phức tạp, khó chế tạo","Chỉ dùng vật liệu nhập khẩu","Cấu tạo và nguyên lí hoạt động đơn giản, dễ chế tạo bằng phương pháp thủ công","Chỉ dùng trong quân đội chính quy"],a:2,exp:"Đặc điểm: cấu tạo và nguyên lý đơn giản, dễ chế tạo thủ công."},
+      {q:"Trong hình 6.9 sách giáo khoa có nhắc đến những vũ khí tự tạo nào?",o:["Lựu đạn, mìn","Pháo, cối","Súng AK, súng RPD","Chông chùy, bom xi măng, nỏ"],a:3,exp:"Hình 6.9 nhắc đến chông chùy, bom xi măng, nỏ – các vũ khí tự tạo điển hình."},
+{q:"Khi bắn phát một, tốc độ bắn thực tế của súng tiểu liên AK khoảng bao nhiêu phát/phút?",o:["40 phát/phút","60 phát/phút","20 phát/phút","80 phát/phút"],a:0,exp:"Theo sách: khi bắn phát một khoảng 40 phát/phút; khi bắn liên thanh khoảng 100 phát/phút."},
+      {q:"Khối lượng của súng AKM khi không lắp hộp tiếp đạn là bao nhiêu?",o:["2,8 kg","3,1 kg","3,8 kg","3,3 kg"],a:1,exp:"Theo sách: AKM không lắp hộp tiếp đạn nặng 3,1 kg; khi lắp đủ 30 viên đạn: 3,6 kg."},
+      {q:"Khi lắp đủ 30 viên đạn, khối lượng của súng AKM là bao nhiêu?",o:["3,8 kg","3,1 kg","3,6 kg","3,3 kg"],a:2,exp:"Theo sách: AKM khi lắp đủ 30 viên đạn nặng 3,6 kg."},
+      {q:"Khi lắp đủ 30 viên đạn, khối lượng của súng AKMS là bao nhiêu?",o:["3,6 kg","4,3 kg","3,3 kg","3,8 kg"],a:3,exp:"Theo sách: AKMS không lắp hộp: 3,3 kg; khi lắp đủ 30 viên đạn: 3,8 kg."},
+      {q:"Tầm bắn tiêu diệt máy bay, quân dù của súng tiểu liên AK là bao nhiêu mét?",o:["500 m","800 m","300 m","400 m"],a:0,exp:"Theo sách: hoả lực bắn tập trung tiêu diệt máy bay, quân dù: 500 m; mục tiêu mặt đất, mặt nước: 800 m."},
+      {q:"Thước ngắm của súng tiểu liên AK cải tiến ghi số từ bao nhiêu đến bao nhiêu?",o:["Từ 1 đến 8","Từ 1 đến 10","Từ 2 đến 10","Từ 1 đến 6"],a:1,exp:"Theo sách: AK thường thước ngắm ghi số từ 1 đến 8 (100–800 m); AK cải tiến ghi số từ 1 đến 10 (100–1 000 m)."},
+{q:"Thuốc nổ là gì theo Từ điển thuật ngữ quân sự?",o:["Chất cháy mạnh khi tiếp xúc với không khí","Hỗn hợp hóa chất chỉ dùng để phá đá, phá đất","Chế phẩm của chất nổ mà khi chịu tác động của những xung kích thích từ bên ngoài đủ mạnh thì thường nổ (mà ít cháy)","Chất liệu chỉ cháy mà không nổ"],a:2,exp:"Theo Từ điển thuật ngữ quân sự (NXB Quân đội nhân dân): Thuốc nổ là chế phẩm của chất nổ mà khi chịu tác động của những xung kích thích từ bên ngoài đủ mạnh thì thường nổ (mà ít cháy)."},
+      {q:"Khi cháy, thuốc nổ TNT tạo ra hiện tượng nào?",o:["Lửa trắng, không khói","Lửa xanh, khói trắng, không mùi","Lửa vàng, khói xám, mùi hắc","Lửa đỏ, khói đen, mùi nhựa thông"],a:3,exp:"Theo sách: khi cháy TNT tạo ra lửa đỏ, khói đen, mùi nhựa thông."},
+      {q:"Thuốc nổ TNT có đặc điểm nào về hút ẩm và dùng dưới nước?",o:["Ít hút ẩm; dùng được ở dưới nước","Hút ẩm vừa phải, chỉ dùng trên cạn","Không hút ẩm nhưng tan trong nước","Hút ẩm mạnh, không dùng được dưới nước"],a:0,exp:"Theo sách: TNT ít hút ẩm; dùng được ở dưới nước."},
+      {q:"Thuốc nổ TNT dễ hòa tan trong những dung môi nào?",o:["Chỉ trong nước muối","Benzene, acetone, ether, rượu ethylic hoặc các loại acid đậm đặc","Nước và dầu ăn","Chỉ trong xăng"],a:1,exp:"Theo sách: TNT dễ hòa tan trong benzene, acetone, ether, rượu ethylic hoặc các loại acid đậm đặc."},
+      {q:"Thuốc nổ TNT gây nổ bằng kíp từ số nào trở lên?",o:["Kíp số 8 trở lên","Kíp số 10 trở lên","Kíp số 6 trở lên","Kíp số 4 trở lên"],a:2,exp:"Theo sách: TNT gây nổ bằng kíp số 6 trở lên; nếu thuốc nổ đúc khi gây nổ phải dùng thuốc nổ mồi."},
+      {q:"Nếu tăng nhiệt độ đột ngột lên bao nhiêu độ thì TNT sẽ nổ?",o:["350°C","250°C","200°C","300°C"],a:3,exp:"Theo sách: nếu tăng nhiệt độ đột ngột lên 300°C thì TNT sẽ nổ. (Nóng chảy 81°C, bắt cháy 310°C, nổ ở 350°C)."},
+      {q:"Thuốc nổ TNT thường được đúc thành từng bánh có khối lượng từ bao nhiêu đến bao nhiêu?",o:["15 g đến 400 g","100 g đến 1 kg","50 g đến 500 g","5 g đến 100 g"],a:0,exp:"Theo sách: TNT thường được đúc thành từng bánh có khối lượng từ 15 g đến 400 g để làm các loại lượng nổ."},
+      {q:"Thuốc nổ C4 có màu và vị như thế nào?",o:["Màu xám, không vị","Màu trắng đục, vị hơi ngọt","Màu nâu, vị chua","Màu vàng nhạt, vị đắng"],a:1,exp:"Theo sách: C4 màu trắng đục, mùi hắc, dẻo, nhào nặn dễ dàng, vị hơi ngọt."},
+      {q:"Thuốc nổ C4 được sử dụng trong điều kiện nhiệt độ nào?",o:["Từ 0°C đến 40°C","Từ 10°C đến 80°C","Từ –30°C đến 50°C","Từ –10°C đến 60°C"],a:2,exp:"Theo sách: C4 sử dụng trong điều kiện nhiệt độ từ –30°C đến 50°C. Nếu nhiệt độ càng thấp thì độ dẻo càng giảm."},
+      {q:"Thuốc nổ C4 có đặc điểm hút ẩm và tan trong nước như thế nào?",o:["Ít hút ẩm, tan chậm trong nước","Hút ẩm mạnh, tan nhanh trong nước","Hút ẩm vừa, tan trong nước nóng","Không hút ẩm, không tan trong nước"],a:3,exp:"Theo sách: C4 không hút ẩm, không tan trong nước."},
+      {q:"Thuốc nổ C4 gây nổ bằng kíp từ số nào trở lên?",o:["Kíp số 6 trở lên","Kíp số 8 trở lên","Kíp số 4 trở lên","Kíp số 10 trở lên"],a:0,exp:"Theo sách: C4 gây nổ bằng kíp số 6 trở lên."},
+      {q:"Khi cháy ở nhiệt độ bao nhiêu thì thuốc nổ C4 sẽ nổ?",o:["250°C","201°C","190°C","300°C"],a:1,exp:"Theo sách: C4 đốt nóng đến 190°C thì cháy; khi cháy ở 201°C thì nổ. Đốt khó cháy."},
+      {q:"Thuốc nổ C4 gồm bao nhiêu phần trăm chất kết dính?",o:["25%","15%","20%","10%"],a:2,exp:"Theo sách: C4 là thuốc nổ hỗn hợp gồm 80% thuốc nổ mạnh Hexogen bột trộn với 20% chất kết dính."},
+      {q:"Khi tiếp xúc với ánh sáng mặt trời, thuốc nổ TNT có hiện tượng gì?",o:["Tan chảy ngay","Giữ nguyên màu vàng nhạt","Chuyển sang màu trắng","Ngả sang màu nâu"],a:3,exp:"Theo sách: TNT có dạng tinh thể rắn, màu vàng nhạt; khi tiếp xúc ánh sáng mặt trời ngả sang màu nâu."}
+    ]
+  }
+};
+
+/* ===================== LOGIC ===================== */
+
+function shuffleQuestions() {
+  if (!questions || questions.length === 0) return;
+  // Fisher-Yates
+  for (let i = questions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [questions[i], questions[j]] = [questions[j], questions[i]];
+    [answers[i], answers[j]] = [answers[j], answers[i]];
+  }
+  idx = 0;
+  render();
+  alert('Đã đảo thứ tự ' + questions.length + ' câu hỏi!');
+}
+
+let currentLesson = null;
+let questions = [];
+let idx = 0;
+let answers = [];   // user selected index or null
+let reviewMode = false;
+
+function startLesson(num) {
+  currentLesson = num;
+  const data = allQuestions[num];
+  // deep copy + keep original order (exam style) – can shuffle if wanted
+  questions = data.questions.map(q => ({
+    q: q.q,
+    o: q.o.slice(),
+    a: q.a,
+    exp: q.exp || ""
+  }));
+  answers = new Array(questions.length).fill(null);
+  idx = 0;
+  reviewMode = false;
+
+  document.getElementById('select-screen').classList.add('hidden');
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('review-area').classList.add('hidden');
+  document.getElementById('review-area').innerHTML = '';
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  document.getElementById('area').classList.remove('hidden');
+  document.getElementById('nav').classList.remove('hidden');
+  document.getElementById('prog').classList.remove('hidden');
+
+  document.getElementById('quiz-title').textContent = data.title;
+  document.getElementById('quiz-subtitle').textContent = data.subtitle;
+  document.getElementById('tot').textContent = questions.length;
+  render();
+}
+
+function render() {
+  if (idx < 0 || idx >= questions.length) return;
+  const q = questions[idx];
+  const ua = answers[idx];
+  let cls = '';
+  if (ua !== null) cls = ua === q.a ? 'ok' : 'err';
+
+  let h = `<div class="card ${cls}">
+    <div class="num-badge">Câu ${idx + 1} / ${questions.length}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="opts">`;
+
+  q.o.forEach((opt, j) => {
+    let c = '';
+    if (ua !== null || reviewMode) {
+      if (j === q.a) c = 'right';
+      else if (j === ua && ua !== q.a) c = 'wrong';
+    }
+    if (ua === j) c += ' sel';
+    if (ua !== null || reviewMode) c += ' disabled';
+    h += `<label class="${c}"><input type="radio" name="qq" value="${j}" ${ua === j ? 'checked' : ''} ${ua !== null || reviewMode ? 'disabled' : ''} onchange="selectOpt(${j})">${String.fromCharCode(65 + j)}. ${opt}</label>`;
+  });
+  h += `</div>`;
+
+  if (ua !== null || reviewMode) {
+    const ok = ua === q.a;
+    h += `<div class="fb show ${ok ? 'ok' : 'err'}">
+      ${ok ? '✓ Chính xác!' : '✗ Sai rồi. Đáp án đúng là <strong>' + String.fromCharCode(65 + q.a) + '</strong>.'}
+      ${q.exp ? '<div class="exp"><strong>Giải thích:</strong> ' + q.exp + '</div>' : ''}
+    </div>`;
+  }
+  h += `</div>`;
+  document.getElementById('area').innerHTML = h;
+  updateStats();
+}
+
+function selectOpt(j) {
+  if (answers[idx] !== null || reviewMode) return;
+  answers[idx] = j;
+  render();
+}
+
+function updateStats() {
+  const done = answers.filter(x => x !== null).length;
+  const right = answers.reduce((s, x, i) => s + (x === questions[i].a ? 1 : 0), 0);
+  document.getElementById('done').textContent = done;
+  document.getElementById('right').textContent = right;
+  document.getElementById('cur').textContent = idx + 1;
+  document.getElementById('bar').style.width = (done / questions.length * 100) + '%';
+}
+
+document.getElementById('prevBtn').onclick = () => {
+  if (idx > 0) { idx--; render(); }
+};
+document.getElementById('nextBtn').onclick = () => {
+  if (idx < questions.length - 1) { idx++; render(); }
+};
+document.getElementById('submitBtn').onclick = () => {
+  const done = answers.filter(x => x !== null).length;
+  if (done < Math.min(10, questions.length)) {
+    alert('Hãy làm ít nhất ' + Math.min(10, questions.length) + ' câu trước khi nộp bài!');
+    return;
+  }
+  const right = answers.reduce((s, x, i) => s + (x === questions[i].a ? 1 : 0), 0);
+  const percent = Math.round(right / questions.length * 100);
+  document.getElementById('area').classList.add('hidden');
+  document.getElementById('nav').classList.add('hidden');
+  document.getElementById('prog').classList.add('hidden');
+  document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('score').textContent = right + ' / ' + questions.length;
+  let msg = '';
+  if (percent >= 90) msg = 'Xuất sắc! 🏆 Nắm rất vững kiến thức.';
+  else if (percent >= 75) msg = 'Giỏi! Còn vài điểm chi tiết cần ôn.';
+  else if (percent >= 60) msg = 'Khá. Nên xem lại phần còn sai.';
+  else msg = 'Cần ôn lại kỹ hơn. Hãy làm lại!';
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('result-detail').textContent = `Bạn đúng ${right}/${questions.length} câu (${percent}%)`;
+  reviewMode = true;
+};
+
+document.getElementById('reviewBtn').onclick = () => {
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('area').classList.remove('hidden');
+  document.getElementById('nav').classList.remove('hidden');
+  document.getElementById('prog').classList.remove('hidden');
+  idx = 0;
+  render();
+  // also build full review list
+  const area = document.getElementById('review-area');
+  area.classList.remove('hidden');
+  area.innerHTML = '<h3 style="margin:16px 0 10px;color:var(--p)">Chi tiết từng câu</h3>';
+  questions.forEach((q, i) => {
+    const ua = answers[i];
+    const ok = ua === q.a;
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (ok ? 'correct-ans' : 'wrong-ans');
+    div.innerHTML = `<span class="q-num">Câu ${i + 1}:</span> ${ok ? '✓ Đúng' : '✗ Sai'}
+      ${ua !== null ? `(Bạn chọn: ${String.fromCharCode(65 + ua)})` : '(Chưa chọn)'}
+      — Đáp án đúng: <strong>${String.fromCharCode(65 + q.a)}</strong>
+      <div class="q-mini">${q.q}</div>
+      ${q.exp ? `<div class="q-mini" style="color:#333"><em>Giải thích: ${q.exp}</em></div>` : ''}`;
+    area.appendChild(div);
+  });
+};
+
+document.getElementById('backSelectBtn').onclick = backToSelect;
+
+function restartQuiz() {
+  if (currentLesson !== null) startLesson(currentLesson);
+}
+
+function backToSelect() {
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('select-screen').classList.remove('hidden');
+  document.getElementById('review-area').classList.add('hidden');
+  document.getElementById('review-area').innerHTML = '';
+  reviewMode = false;
+}
+</script>
+</body>
+</html>
